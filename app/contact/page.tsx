@@ -13,17 +13,15 @@ export default async function ContactPage() {
   return (
     <>
       {/* Hero banner */}
-      <section className="relative pt-44 pb-0 bg-onyx overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black/60 to-onyx" />
+      <section className="relative pt-44 pb-4 bg-transparent overflow-hidden">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <span className="eyebrow block mb-5">Let&apos;s Talk</span>
-          <h1 className="font-cormorant text-6xl md:text-8xl text-ivory leading-tight mb-6">
-            Start a <em className="text-gold not-italic">Conversation</em>
+          <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-terracotta font-semibold block mb-4">Let&apos;s Talk</span>
+          <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl text-charcoal leading-tight mb-6 font-normal tracking-tight">
+            Start a <em className="italic font-light">Conversation</em>
           </h1>
-          <div className="w-24 h-px bg-gold mx-auto mb-8" />
-          <p className="font-jost text-muted text-lg max-w-xl mx-auto leading-relaxed">
-            Every great project starts with a conversation. Share your vision and we&apos;ll tell
-            you exactly how we can bring it to life.
+          <div className="w-20 h-px bg-terracotta mx-auto mb-6" />
+          <p className="font-jost text-warmMuted text-base md:text-lg max-w-xl mx-auto leading-relaxed">
+            Every great space starts with a conversation. Share your vision and we&apos;ll collaborate to bring it into reality.
           </p>
         </div>
       </section>
@@ -32,44 +30,40 @@ export default async function ContactPage() {
       <Contact />
 
       {/* FAQ */}
-      <section className="section-pad bg-onyx border-t border-gold/10">
+      <section className="section-pad bg-stoneBase/30 border-t border-softBorder">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
           <div className="text-center mb-14">
-            <span className="eyebrow block mb-4">FAQ</span>
-            <h2 className="font-cormorant text-4xl md:text-5xl text-ivory">Common Questions</h2>
-            <div className="w-20 h-px bg-gold mx-auto mt-8" />
+            <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-terracotta font-semibold block mb-3">FAQ</span>
+            <h2 className="font-serif text-4xl md:text-5xl text-charcoal font-normal tracking-tight">Common Questions</h2>
+            <div className="w-16 h-px bg-softBorder mx-auto mt-6" />
           </div>
-          <div className="space-y-0 divide-y divide-gold/10">
+          <div className="space-y-0 divide-y divide-softBorder">
             {[
               {
-                q: 'How long does a typical project take?',
-                a: 'A website project usually takes 6–12 weeks from kickoff to launch, depending on scope and complexity. We provide a detailed timeline during the discovery phase.',
+                q: 'How does an architectural or interior project begin?',
+                a: 'Every project begins with a personal discovery meeting to review your site, spatial needs, aesthetics, timeline, and budget. From there, we prepare a bespoke concept proposal.',
               },
               {
-                q: 'Do you work with clients internationally?',
-                a: 'Absolutely. We work with clients worldwide. Our process is fully remote-friendly with regular video calls, shared project dashboards, and clear written communication.',
+                q: 'Do you take on projects outside your primary city?',
+                a: 'Yes, AVAAT Design undertakes select residential and commercial projects across India and internationally. Our workflow integrates digital site models and structured milestones.',
               },
               {
-                q: 'What does the process look like?',
-                a: 'We follow a six-phase approach: Discovery → Strategy → Design → Development → Launch → Growth. You\'re involved and informed at every step.',
+                q: 'What is your studio design methodology?',
+                a: 'We operate through an end-to-end framework: Spatial Conceptualization → Material & Millwork Strategy → 3D Visualization → Technical Documentation → Execution & Site Supervision.',
               },
               {
-                q: 'Do you offer ongoing support after launch?',
-                a: 'Yes — our Care & Maintenance plan covers security updates, performance monitoring, content updates, and priority support from $500/month.',
-              },
-              {
-                q: 'How much does a project cost?',
-                a: 'Every project is unique. Web design typically starts at $4,500, development at $6,000, and brand identity at $3,000. We provide a fixed-price proposal after the discovery call.',
+                q: 'What is the typical timeline for an architectural or interior project?',
+                a: 'Timelines vary by scale. A residential interior typically spans 3–6 months, while full architectural new builds range from 9–18 months depending on scope.',
               },
             ].map(({ q, a }) => (
               <details key={q} className="group py-6 cursor-pointer list-none">
-                <summary className="flex items-center justify-between font-cormorant text-xl text-ivory group-open:text-gold transition-colors list-none">
+                <summary className="flex items-center justify-between font-serif text-2xl text-charcoal group-open:text-terracotta transition-colors list-none">
                   {q}
-                  <span className="text-gold text-2xl group-open:rotate-45 transition-transform duration-300 ml-4 flex-shrink-0">
+                  <span className="text-terracotta text-2xl group-open:rotate-45 transition-transform duration-300 ml-4 flex-shrink-0">
                     +
                   </span>
                 </summary>
-                <p className="font-jost text-sm text-muted leading-relaxed mt-4 pr-8">{a}</p>
+                <p className="font-jost text-sm text-warmMuted leading-relaxed mt-4 pr-8">{a}</p>
               </details>
             ))}
           </div>

@@ -8,16 +8,21 @@ import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getUserRole, signOut } from '@/lib/auth';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
+import { NavContent } from '@/lib/content-types';
+
+interface NavbarProps {
+  content?: NavContent;
+}
 
 // Defined exact navigation links requested
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
-  { label: 'Portfolio', href: '/portfolio' },
+  { label: 'Portfolio', href: '/#portfolio' },
   { label: 'Process', href: '/#process' },
-  { label: 'Contact', href: '/contact' },
+  { label: 'Contact', href: '/#contact' },
 ];
 
-export function Navbar() {
+export function Navbar({ content }: NavbarProps = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [role, setRole] = useState<string | null>(null);
@@ -43,16 +48,14 @@ export function Navbar() {
     window.location.href = '/';
   };
 
-  const centerLinks = [...NAV_LINKS];
+  const configuredLinks = (content?.links && content.links.length > 0) ? content.links : NAV_LINKS;
+  const centerLinks = [...configuredLinks];
   if (role === 'admin' || role === 'super_admin') {
     centerLinks.push({ label: 'Admin Panel', href: '/admin' });
   }
 
   const mobileLinks: { label: string; href: string; onClick?: () => void }[] = [
-    { label: 'Home', href: '/' },
-    { label: 'Portfolio', href: '/portfolio' },
-    { label: 'Process', href: '/#process' },
-    { label: 'Contact', href: '/contact' },
+    ...configuredLinks,
   ];
 
   if (role === 'admin' || role === 'super_admin') {
@@ -72,7 +75,7 @@ export function Navbar() {
     });
   }
 
-  mobileLinks.push({ label: 'Book Consultation', href: '/contact' });
+  mobileLinks.push({ label: 'Book Consultation', href: '/#contact' });
 
   // Scroll handler for dynamic background transformation
   useEffect(() => {
@@ -116,8 +119,8 @@ export function Navbar() {
         className={cn(
           'fixed top-0 inset-x-0 z-50 transition-all duration-500',
           scrolled
-            ? 'bg-onyx/95 border-b border-gold/10 py-4'
-            : 'bg-transparent py-6'
+            ? 'bg-sand/90 backdrop-blur-md border-b border-softBorder py-3.5 shadow-sm'
+            : 'bg-transparent py-5'
         )}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -125,18 +128,21 @@ export function Navbar() {
             {/* Logo Image + Brand Name Text */}
             <Link
               href="/"
-              className="group flex items-center gap-3 leading-none z-50 select-none"
+              className="group flex items-baseline gap-2.5 leading-none z-50 select-none"
             >
               <Image
                 src="/images/logo.png"
                 alt="Avaat Design Logo"
-                width={40}
-                height={40}
-                className="h-10 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                width={36}
+                height={36}
+                className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                 priority
               />
-              <span className="font-cormorant text-xl tracking-wider text-ivory group-hover:text-gold transition-colors duration-300 font-semibold uppercase">
-                Avaat Design
+              <span className="font-serif text-2xl tracking-[0.22em] uppercase font-light text-charcoal">
+                {content?.brandTitle || 'AVAAT'}
+              </span>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-warmMuted hidden sm:inline">
+                &bull; {content?.tagline || 'Architecture & Interiors'}
               </span>
             </Link>
 
@@ -149,15 +155,15 @@ export function Navbar() {
                     <Link
                       href={link.href}
                       className={cn(
-                        'relative py-2 font-jost text-xs tracking-[0.2em] uppercase transition-colors duration-300 group block',
-                        isActive ? 'text-gold' : 'text-muted hover:text-ivory'
+                        'relative py-2 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-300 group block font-medium',
+                        isActive ? 'text-charcoal' : 'text-warmMuted hover:text-charcoal'
                       )}
                     >
                       {link.label}
-                      {/* Interactive Gold Slide Underline */}
+                      {/* Interactive Terracotta Slide Underline */}
                       <span
                         className={cn(
-                          'absolute bottom-0 left-0 h-px bg-gold transition-all duration-300',
+                          'absolute bottom-0 left-0 h-px bg-terracotta transition-all duration-300',
                           isActive ? 'w-full' : 'w-0 group-hover:w-full'
                         )}
                       />
@@ -167,19 +173,19 @@ export function Navbar() {
               })}
             </ul>
 
-            <div className="hidden md:flex items-center gap-6">
+            <div className="hidden md:flex items-center gap-5">
               {!loadingRole && (
                 role ? (
                   <button
                     onClick={handleLogout}
-                    className="font-jost text-[10px] text-ivory hover:text-gold uppercase tracking-[0.2em] transition-colors"
+                    className="font-mono text-[10px] text-warmMuted hover:text-charcoal uppercase tracking-[0.2em] transition-colors"
                   >
                     Logout
                   </button>
                 ) : (
                   <Link
                     href="/auth/login"
-                    className="font-jost text-[10px] text-ivory hover:text-gold uppercase tracking-[0.2em] transition-colors"
+                    className="font-mono text-[10px] text-warmMuted hover:text-charcoal uppercase tracking-[0.2em] transition-colors"
                   >
                     Login
                   </Link>
@@ -190,11 +196,11 @@ export function Navbar() {
 
               {/* CTA Option: Book Consultation */}
               <Link
-                href="/contact"
+                href={content?.ctaHref || '/#contact'}
                 id="navbar-cta"
-                className="hidden md:inline-flex items-center px-6 py-2.5 border border-gold/60 text-gold font-jost text-[10px] tracking-[0.2em] uppercase hover:bg-gold hover:text-onyx hover:border-gold transition-all duration-300"
+                className="hidden md:inline-flex items-center px-5 py-2.5 rounded-full bg-charcoal text-white font-mono text-[10px] uppercase tracking-[0.18em] font-semibold hover:bg-terracotta transition-colors shadow-sm"
               >
-                Book Consultation
+                {content?.ctaText || 'Book Consultation'}
               </Link>
             </div>
 

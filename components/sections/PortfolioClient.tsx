@@ -6,25 +6,27 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PublishedProject } from '@/types/database';
 import { Project as StaticProject } from '@/types/project';
 import { cn } from '@/lib/utils';
+import { PortfolioContent } from '@/lib/content-types';
 
 type PortfolioProject = PublishedProject | StaticProject;
 
 interface PortfolioClientProps {
   projects: PortfolioProject[];
+  content?: PortfolioContent;
 }
 
 type Filter = 'all' | 'residential' | 'commercial' | 'architecture' | 'hospitality' | 'renovation';
 
 const FILTERS: { label: string; value: Filter }[] = [
-  { label: 'All', value: 'all' },
+  { label: 'All Works', value: 'all' },
   { label: 'Residential', value: 'residential' },
-  { label: 'Commercial', value: 'commercial' },
   { label: 'Architecture', value: 'architecture' },
+  { label: 'Commercial', value: 'commercial' },
   { label: 'Hospitality', value: 'hospitality' },
   { label: 'Renovation', value: 'renovation' },
 ];
 
-export function PortfolioClient({ projects }: PortfolioClientProps) {
+export function PortfolioClient({ projects, content }: PortfolioClientProps) {
   const [activeFilter, setActiveFilter] = useState<Filter>('all');
 
   // Perform case-insensitive category filtering
@@ -35,10 +37,14 @@ export function PortfolioClient({ projects }: PortfolioClientProps) {
   return (
     <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       {/* Row containing section heading and custom categorized tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10 mb-14">
-        <SectionHeading eyebrow="Our Work" heading="Selected Projects" />
+      <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-14">
+        <SectionHeading
+          eyebrow={content?.eyebrow || 'Architectural Portfolio'}
+          heading={content?.heading || 'Selected Projects'}
+          subheading={content?.description}
+        />
 
-        {/* Filter buttons */}
+        {/* Filter buttons matching HTML pill tabs */}
         <div className="flex flex-wrap gap-2.5">
           {FILTERS.map(({ label, value }) => (
             <button
@@ -46,10 +52,10 @@ export function PortfolioClient({ projects }: PortfolioClientProps) {
               id={`portfolio-filter-${value}`}
               onClick={() => setActiveFilter(value)}
               className={cn(
-                'font-jost text-[10px] tracking-[0.25em] uppercase px-5 py-3 border transition-all duration-300 select-none',
+                'font-mono text-[10px] tracking-wider uppercase px-4 py-2 rounded-full transition-all duration-300 select-none',
                 activeFilter === value
-                  ? 'border-gold bg-gold text-onyx font-medium shadow-md shadow-gold/5'
-                  : 'border-gold/15 text-muted hover:border-gold/40 hover:text-ivory'
+                  ? 'bg-charcoal text-white shadow-sm'
+                  : 'bg-white/70 text-charcoal border border-softBorder hover:border-charcoal hover:bg-white'
               )}
             >
               {label}
@@ -78,9 +84,9 @@ export function PortfolioClient({ projects }: PortfolioClientProps) {
         </motion.div>
       ) : (
         /* Empty category state fallback */
-        <div className="text-center py-24 border border-dashed border-gold/10 bg-warm-black/20">
-          <p className="font-jost text-sm text-muted tracking-wide">
-            No projects in this category are available at the moment.
+        <div className="text-center py-20 rounded-2xl border border-dashed border-softBorder bg-white/40">
+          <p className="font-mono text-xs text-warmMuted tracking-wider uppercase">
+            No monographs found in this category.
           </p>
         </div>
       )}

@@ -5,11 +5,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { AboutContent } from '@/lib/content-types';
 
+interface AboutProps {
+  content?: AboutContent;
+}
 
-
-
-export function About() {
+export function About({ content }: AboutProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: '-100px' });
 
@@ -29,20 +31,18 @@ export function About() {
             className="lg:col-span-7 flex flex-col justify-center"
           >
             <SectionHeading
-              eyebrow="Who We Are"
-              heading="Designing Spaces That Tell Stories"
+              eyebrow={content?.eyebrow || 'Who We Are'}
+              heading={content?.heading || 'Designing Spaces That Tell Stories'}
             />
 
             {/* Paragraph Content Blocks */}
-            <div className="space-y-6 font-jost text-muted text-sm md:text-base leading-relaxed font-light max-w-2xl">
+            <div className="space-y-6 font-jost text-[#3A3632] text-base md:text-lg leading-relaxed font-normal max-w-2xl">
               <motion.p
                 initial={{ opacity: 0, y: 15 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.2 }}
               >
-                At AVAAT Design, we believe exceptional spaces are created through thoughtful design,
-                purposeful planning, and a deep understanding of how people live and interact with
-                their surroundings.
+                {content?.paragraph1 || 'At AVAAT Design, we believe exceptional spaces are created through thoughtful design, purposeful planning, and a deep understanding of how people live and interact with their surroundings.'}
               </motion.p>
               
               <motion.p
@@ -50,9 +50,7 @@ export function About() {
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.3 }}
               >
-                Every project begins with listening. By understanding our clients’ aspirations,
-                lifestyles, and functional needs, we create environments that are both visually
-                compelling and practically efficient.
+                {content?.paragraph2 || 'Every project begins with listening. By understanding our clients’ aspirations, lifestyles, and functional needs, we create environments that are both visually compelling and practically efficient.'}
               </motion.p>
               
               <motion.p
@@ -60,8 +58,7 @@ export function About() {
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.4 }}
               >
-                Our approach combines architectural expertise, interior sophistication, and meticulous
-                execution to ensure every project reflects individuality while maintaining timeless appeal.
+                {content?.paragraph3 || 'Our approach combines architectural expertise, interior sophistication, and meticulous execution to ensure every project reflects individuality while maintaining timeless appeal.'}
               </motion.p>
               
               <motion.p
@@ -69,12 +66,9 @@ export function About() {
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.5 }}
               >
-                From concept development to final styling, AVAAT remains committed to delivering
-                excellence at every stage of the design journey.
+                {content?.paragraph4 || 'From concept development to final styling, AVAAT remains committed to delivering excellence at every stage of the design journey.'}
               </motion.p>
             </div>
-
-
 
             {/* Call To Action */}
             <motion.div
@@ -84,10 +78,10 @@ export function About() {
               className="mt-10"
             >
               <Link
-                href="/contact"
-                className="inline-flex items-center gap-2.5 font-jost text-xs tracking-[0.2em] uppercase text-gold hover:text-gold-light transition-colors group"
+                href={content?.btnHref || '/#contact'}
+                className="inline-flex items-center gap-2.5 font-mono text-xs tracking-[0.2em] uppercase text-charcoal hover:text-terracotta transition-colors group font-semibold"
               >
-                Book Consultation
+                {content?.btnText || 'Book Consultation'}
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
             </motion.div>
@@ -101,11 +95,11 @@ export function About() {
             className="lg:col-span-5 relative mt-12 lg:mt-0"
           >
             {/* Outline Corner Brackets for Luxury Framing */}
-            <div className="absolute -top-3 -left-3 w-16 h-16 border-t border-l border-gold/40 pointer-events-none" />
-            <div className="absolute -bottom-3 -right-3 w-16 h-16 border-b border-r border-gold/40 pointer-events-none" />
+            <div className="absolute -top-3 -left-3 w-16 h-16 border-t border-l border-terracotta/40 pointer-events-none" />
+            <div className="absolute -bottom-3 -right-3 w-16 h-16 border-b border-r border-terracotta/40 pointer-events-none" />
 
             {/* Outer main image container with glass border wrapper */}
-            <div className="relative aspect-[4/5] bg-gradient-to-b from-onyx to-warm-black border border-gold/10 overflow-hidden group shadow-2xl">
+            <div className="relative aspect-[4/5] rounded-2xl bg-stoneBase border border-softBorder overflow-hidden group shadow-xl">
               <motion.div
                 initial={{ scale: 1.1 }}
                 animate={inView ? { scale: 1.0 } : {}}
@@ -120,7 +114,7 @@ export function About() {
                   className="object-cover transition-transform duration-700 group-hover:scale-103"
                 />
               </motion.div>
-              <div className="absolute inset-0 bg-gradient-to-t from-onyx/60 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/40 via-transparent to-transparent pointer-events-none" />
             </div>
 
             {/* Overlapping premium detail image */}
@@ -128,7 +122,7 @@ export function About() {
               initial={{ opacity: 0, y: 30 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.9, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute -left-10 sm:-left-12 -bottom-10 w-1/2 aspect-square border border-gold/10 overflow-hidden shadow-2xl hidden sm:block"
+              className="absolute -left-10 sm:-left-12 -bottom-10 w-1/2 aspect-square rounded-2xl border border-softBorder overflow-hidden shadow-2xl hidden sm:block bg-stoneBase"
             >
               <Image
                 src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=500&q=80"

@@ -19,16 +19,32 @@ import {
   ServiceType,
   MediaType,
 } from '@/types/database';
+import { PROJECTS } from '@/lib/constants/projects';
 
 // ─── Environment Helpers ──────────────────────────────────────────────────────
 
+// Check if a real Supabase instance has been configured
+export const isSupabaseConfigured = (): boolean => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  return Boolean(
+    url &&
+    !url.includes('your-project-id') &&
+    key &&
+    key !== 'your-anon-key'
+  );
+};
+
 // Obtains the correct client depending on whether execution is client-side or server-side
 const getSupabaseClient = () => {
+  if (!isConfiguredSupabaseClient()) return null;
   if (typeof window === 'undefined') {
     return createServerClient();
   }
   return browserClient;
 };
+
+const isConfiguredSupabaseClient = isSupabaseConfigured;
 
 // ─── Mapper Functions (snake_case DB rows to camelCase TS interfaces) ───────────
 
@@ -304,24 +320,90 @@ export async function getActiveServices(): Promise<Service[]> {
  * Fetches all completed (published) portfolio projects with their media assets and metrics.
  */
 export async function getPublishedProjects(): Promise<PublishedProject[]> {
+  const publishedList: PublishedProject[] = [];
+
   try {
     const supabase = getSupabaseClient();
-    if (!supabase) return [];
+    if (supabase) {
+      const { data, error } = await supabase
+        .from('v_published_projects' as any)
+        .select('*, project_media(*), project_before_after(*)');
 
-    const { data, error } = await supabase
-      .from('v_published_projects' as any)
-      .select('*, project_media(*), project_before_after(*)');
-
-    if (error || !data) {
-      console.error('Error fetching published projects:', error);
-      return [];
+      if (!error && data && data.length > 0) {
+        publishedList.push(...data.map(mapPublishedProject));
+      }
     }
-
-    return data.map(mapPublishedProject);
   } catch (err) {
-    console.error('Exception in getPublishedProjects:', err);
-    return [];
+    console.warn('Supabase query error in getPublishedProjects:', err);
   }
+
+  // Resilient fallback to local architecture projects store
+  if (typeof window === 'undefined') {
+    try {
+      const { readProjectsStore } = await import('@/lib/projects-store');
+      const store = readProjectsStore();
+      const publishedStore = store.filter((p: any) => p.status === 'published');
+      const existingIds = new Set(publishedList.map((p) => p.id));
+
+      for (const p of publishedStore) {
+        if (!existingIds.has(p.id)) {
+          publishedList.push({
+            id: p.id,
+            title: p.title,
+            slug: p.slug,
+            category: p.category as ProjectCategory,
+            status: ProjectStatus.Published,
+            location: p.location,
+            city: p.city || null,
+            completionYear: p.completion_year || p.completion_date || null,
+            shortDescription: p.short_description || '',
+            overview: p.full_description || p.overview || null,
+            designStory: p.design_concept || p.design_story || null,
+            designChallenges: p.design_challenges || null,
+            materialsFinishes: p.materials_finishes || null,
+            finalOutcome: p.final_outcome || null,
+            coverImage: p.featured_image || p.cover_image || '',
+            videoUrl: p.video_url || null,
+            featured: Boolean(p.featured),
+            order: Number(p.display_order ?? p.sort_order ?? 0),
+            viewCount: Number(p.view_count || 0),
+            createdBy: p.created_by || null,
+            createdAt: p.created_at || '',
+            updatedAt: p.updated_at || '',
+            clientName: p.client_name || null,
+            galleryImages: Array.isArray(p.gallery_images) ? p.gallery_images : [],
+            description: p.full_description || p.short_description || '',
+            tags: [],
+            client: p.client_name || p.location || '',
+            clientUrl: null,
+            year: p.completion_year || p.completion_date || '',
+            url: p.project_url || null,
+            projectUrl: p.project_url || null,
+            githubUrl: null,
+            technologies: [],
+            media: (p.gallery_images || []).map((imgUrl: string, idx: number) => ({
+              id: `media-${p.id}-${idx}`,
+              projectId: p.id,
+              type: 'image' as MediaType,
+              url: imgUrl,
+              caption: null,
+              alt: p.title,
+              order: idx,
+              isCover: idx === 0,
+              width: null,
+              height: null,
+              createdAt: p.created_at || ''
+            })),
+            beforeAfter: null
+          });
+        }
+      }
+    } catch (storeErr) {
+      // Ignore store read issues on edge runtimes
+    }
+  }
+
+  return publishedList;
 }
 
 /**
@@ -355,24 +437,27 @@ export async function getFeaturedProjects(): Promise<PublishedProject[]> {
 export async function getProjectBySlug(slug: string): Promise<PublishedProject | null> {
   try {
     const supabase = getSupabaseClient();
-    if (!supabase || !slug) return null;
+    if (supabase && slug) {
+      const { data, error } = await supabase
+        .from('v_published_projects' as any)
+        .select('*, project_media(*), project_before_after(*)')
+        .eq('slug', slug)
+        .single();
 
-    const { data, error } = await supabase
-      .from('v_published_projects' as any)
-      .select('*, project_media(*), project_before_after(*)')
-      .eq('slug', slug)
-      .single();
-
-    if (error || !data) {
-      console.error(`Error fetching project by slug "${slug}":`, error);
-      return null;
+      if (!error && data) {
+        return mapPublishedProject(data);
+      }
     }
-
-    return mapPublishedProject(data);
   } catch (err) {
     console.error(`Exception in getProjectBySlug for "${slug}":`, err);
-    return null;
   }
+
+  // Fallback to static projects when database is empty or unconfigured
+  const staticProj = (PROJECTS as any[]).find((p) => p.slug === slug || p.id === slug);
+  if (staticProj) {
+    return staticProj as PublishedProject;
+  }
+  return null;
 }
 
 

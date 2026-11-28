@@ -1,70 +1,65 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import nextDynamic from 'next/dynamic';
 import { Navbar } from '@/components/layout/Navbar';
 import { Hero } from '@/components/sections/Hero';
 import { About } from '@/components/sections/About';
 import { Services, ServicesSkeleton } from '@/components/sections/Services';
 import { Portfolio, PortfolioSkeleton } from '@/components/sections/Portfolio';
+import { Process } from '@/components/sections/Process';
 import { WhyAvaat } from '@/components/sections/WhyAvaat';
 import { BeforeAfter, BeforeAfterSkeleton } from '@/components/sections/BeforeAfter';
-
+import { SocialConnect } from '@/components/sections/SocialConnect';
+import { Contact } from '@/components/sections/Contact';
 import { Footer } from '@/components/layout/Footer';
 import { getActiveHeroSlides, getSiteSettings } from '@/lib/supabase/queries';
-
-import { ProcessSkeleton, SocialConnectSkeleton } from '@/components/ui/Skeletons';
-
-const Process = nextDynamic(
-  () => import('@/components/sections/Process').then((mod) => mod.Process),
-  {
-    ssr: true,
-    loading: () => <ProcessSkeleton />,
-  }
-);
-
-const SocialConnect = nextDynamic(
-  () => import('@/components/sections/SocialConnect').then((mod) => mod.SocialConnect),
-  {
-    ssr: true,
-    loading: () => <SocialConnectSkeleton />,
-  }
-);
+import { getPublishedContent } from '@/lib/content-store';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'AVAAT Design | Premium Architectural & Interior Design Agency',
-  description:
-    'AVAAT Design creates refined architectural and interior environments that balance beauty, functionality, and individuality.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const content = await getPublishedContent();
+  return {
+    title: content.seo.metaTitle || 'AVAAT Design | Premium Architectural & Interior Design Agency',
+    description:
+      content.seo.metaDescription ||
+      'AVAAT Design creates refined architectural and interior environments that balance beauty, functionality, and individuality.',
+    openGraph: {
+      title: content.seo.ogTitle || 'AVAAT Design — Architecture & Interior Studio',
+      description:
+        content.seo.ogDescription ||
+        'Creating refined architectural and interior environments that balance beauty, functionality, and individuality.',
+      images: [content.seo.ogImage || '/og-image.jpg'],
+    },
+  };
+}
 
 export default async function Home() {
-  // Fetch active hero slides and settings in parallel on the server
-  const [slides, settings] = await Promise.all([
+  // Fetch active hero slides, settings, and CMS published content in parallel on the server
+  const [slides, settings, content] = await Promise.all([
     getActiveHeroSlides(),
     getSiteSettings(),
+    getPublishedContent(),
   ]);
 
   return (
     <>
-      <Navbar />
-      <Hero slides={slides} settings={settings} />
-      <About />
+      <Navbar content={content.nav} />
+      <Hero slides={slides} settings={settings} content={content.hero} />
+      <About content={content.about} />
       <Suspense fallback={<ServicesSkeleton />}>
-        <Services />
+        <Services content={content.services} />
       </Suspense>
       <Suspense fallback={<PortfolioSkeleton />}>
-        <Portfolio />
+        <Portfolio content={content.portfolio} />
       </Suspense>
-      <Process />
+      <Process content={content.process} />
       <WhyAvaat />
       <Suspense fallback={<BeforeAfterSkeleton />}>
         <BeforeAfter />
       </Suspense>
-
       <SocialConnect />
-      <Footer />
+      <Contact content={content.contact} />
+      <Footer content={content.footer} />
     </>
   );
 }
-

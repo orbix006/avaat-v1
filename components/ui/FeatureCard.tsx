@@ -23,33 +23,27 @@ export function FeatureCard({ icon: Icon, title, description, index = 0, classNa
       transition={{ duration: 0.75, delay, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -4 }}
       className={cn(
-        'group relative p-8 md:p-10 bg-warm-black border border-gold/10 hover:border-gold/30 hover:shadow-[0_15px_40px_rgba(201,168,76,0.04)] transition-all duration-500 flex flex-col h-full overflow-hidden',
+        'group relative p-8 md:p-10 rounded-2xl bg-white/75 backdrop-blur-md border border-softBorder hover:border-terracotta/30 hover:shadow-[0_16px_36px_-12px_rgba(22,21,20,0.06)] transition-all duration-400 flex flex-col h-full overflow-hidden',
         className
       )}
     >
-      {/* Top golden border stripe on hover */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gold/0 group-hover:bg-gold/30 transition-colors duration-500" />
+      {/* Index indicator */}
+      <span className="font-mono text-[11px] text-terracotta font-semibold uppercase tracking-[0.2em] mb-4 block">
+        0{index + 1} / STANDARD
+      </span>
 
-      {/* Luxury corner highlight brackets on hover */}
-      <div className="absolute top-0 left-0 w-6 h-6 border-t border-l border-gold/0 group-hover:border-gold/20 transition-all duration-500 pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-6 h-6 border-b border-r border-gold/0 group-hover:border-gold/20 transition-all duration-500 pointer-events-none" />
-
-      {/* Inner luxury radial gold gradient sweep */}
-      <div className="absolute inset-0 bg-gradient-to-br from-gold/[0.02] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-
-      {/* Icon Frame with micro-glow */}
-      <div className="w-12 h-12 border border-gold/20 group-hover:border-gold/45 bg-onyx flex items-center justify-center text-gold transition-colors duration-300 mb-8 flex-shrink-0 relative">
-        <div className="absolute inset-0 bg-gold/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-        <Icon className="w-5 h-5 text-gold relative z-10 stroke-[1.5]" />
+      {/* Icon Frame */}
+      <div className="w-12 h-12 rounded-xl border border-softBorder bg-sand/60 flex items-center justify-center text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-6 flex-shrink-0">
+        <Icon className="w-5 h-5 relative z-10 stroke-[1.5]" />
       </div>
 
       {/* Title */}
-      <h3 className="font-cormorant text-2xl text-ivory group-hover:text-gold transition-colors duration-300 mb-4 font-normal tracking-wide">
+      <h3 className="font-serif text-2xl sm:text-3xl text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-3 font-normal tracking-tight">
         {title}
       </h3>
 
       {/* Description */}
-      <p className="font-jost text-sm text-muted leading-relaxed flex-grow font-light">
+      <p className="font-jost text-sm sm:text-base text-warmMuted leading-relaxed flex-grow font-normal">
         {description}
       </p>
     </motion.div>

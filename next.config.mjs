@@ -4,6 +4,7 @@ const nextConfig = {
   poweredByHeader: false,
 
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -31,7 +32,7 @@ const nextConfig = {
         source: '/(.*)',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'X-XSS-Protection', value: '1; mode=block' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           {
@@ -39,6 +40,27 @@ const nextConfig = {
             value: 'camera=(), microphone=(), geolocation=()',
           },
         ],
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/index.html',
+        destination: '/',
+      },
+      {
+        source: '/home',
+        destination: '/',
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: '/portfolio',
+        destination: '/#portfolio',
+        permanent: false,
       },
     ];
   },

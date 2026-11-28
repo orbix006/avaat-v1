@@ -17,7 +17,7 @@ export function RootLayoutContent({ children }: RootLayoutContentProps) {
   return (
     <>
       {!isHome && !isAdmin && !isAuth && <Navbar />}
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 relative z-10">{children}</main>
       {!isHome && !isAdmin && !isAuth && <Footer />}
     </>
   );

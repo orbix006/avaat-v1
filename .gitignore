@@ -9,3 +9,6 @@ built
 
 .env.local
 .vercel
+.env
+.env.*
+!.env.example

@@ -7,15 +7,16 @@ import { usePathname } from 'next/navigation';
 import { 
   Bell, 
   Search, 
-  Menu
+  Menu,
+  ExternalLink
 } from 'lucide-react';
-import { ThemeToggle } from '@/components/theme/ThemeToggle';
 
 const headerTitles: Record<string, string> = {
-  '/admin/dashboard': 'Dashboard',
+  '/admin/dashboard': 'Studio Dashboard',
+  '/admin/content': 'Website Content Management (CMS)',
   '/admin/projects': 'Projects Directory',
   '/admin/services': 'Studio Services',
-  '/admin/leads': 'Consultation Leads',
+  '/admin/leads': 'Consultation Inquiries',
 };
 
 interface AdminHeaderProps {
@@ -26,12 +27,12 @@ export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
   const [showNotifications, setShowNotifications] = useState(false);
   const pathname = usePathname();
 
-  const activeTitle = headerTitles[pathname] || 'Admin Panel';
+  const activeTitle = headerTitles[pathname] || 'Studio Workspace';
 
   return (
     <>
       {/* Mobile Top bar header */}
-      <header className="md:hidden w-full bg-warm-black border-b border-gold/10 px-4 py-3 flex items-center justify-between z-20 relative">
+      <header className="md:hidden w-full bg-[#FAF8F5] border-b border-[#EAE4DC] px-4 py-3 flex items-center justify-between z-20 relative">
         <div className="flex items-center gap-2.5">
           <Image
             src="/images/logo.png"
@@ -41,16 +42,23 @@ export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
             className="h-6 w-auto object-contain"
             priority
           />
-          <span className="font-cormorant text-sm tracking-wider text-ivory font-semibold uppercase">
-            Avaat Design
+          <span className="font-cormorant text-sm tracking-wider text-[#161514] font-bold uppercase">
+            Avaat Studio
           </span>
-          <span className="text-[8px] bg-gold/10 text-gold px-1.5 py-0.5 border border-gold/20 tracking-wider uppercase rounded">Admin</span>
+          <span className="text-[8px] bg-[#161514] text-[#FAF8F5] px-1.5 py-0.5 tracking-wider uppercase rounded font-mono">Admin</span>
         </div>
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          <Link
+            href="/#portfolio"
+            target="_blank"
+            className="p-1.5 text-xs font-mono uppercase tracking-wider text-[#161514]/80 hover:text-[#B65E3E] rounded border border-[#EAE4DC]"
+            title="View Live Portfolio"
+          >
+            <ExternalLink className="w-4 h-4" />
+          </Link>
           <button
             onClick={() => setMobileSidebarOpen(true)}
-            className="p-2 text-ivory/80 hover:text-gold transition-colors focus:outline-none"
+            className="p-2 text-[#161514]/80 hover:text-[#B65E3E] transition-colors focus:outline-none"
             aria-label="Open navigation drawer"
           >
             <Menu className="w-6 h-6" />
@@ -59,24 +67,37 @@ export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
       </header>
 
       {/* Desktop / Tablet Header */}
-      <header className="hidden md:flex items-center justify-between h-20 px-8 border-b border-gold/10 bg-warm-black/95 sticky top-0 backdrop-blur-md z-20">
+      <header className="hidden md:flex items-center justify-between h-20 px-8 border-b border-[#EAE4DC] bg-[#FAF8F5]/90 sticky top-0 backdrop-blur-md z-20">
         {/* Dynamic page title */}
         <div>
-          <h1 className="font-cormorant text-2xl font-bold tracking-wide text-ivory transition-all duration-300">
+          <h1 className="font-cormorant text-2xl font-bold tracking-wide text-[#161514]">
             {activeTitle}
           </h1>
-          <p className="text-[11px] text-muted tracking-wider uppercase">Avaat Design Workspace</p>
+          <p className="text-[10px] font-mono text-[#161514]/50 tracking-widest uppercase">
+            Avaat Architecture & Interior Design Studio
+          </p>
         </div>
 
         {/* Right side operational widgets */}
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
+          {/* Quick link to live public site portfolio */}
+          <Link
+            href="/#portfolio"
+            target="_blank"
+            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#161514]/80 hover:text-[#FAF8F5] hover:bg-[#161514] px-3.5 py-1.5 rounded-full border border-[#EAE4DC] transition-all bg-[#FAF8F5]"
+            title="View Live Public Portfolio"
+          >
+            <ExternalLink className="w-3.5 h-3.5 text-[#B65E3E]" />
+            <span>View Public Portfolio</span>
+          </Link>
+
           {/* Quick Search Input */}
           <div className="relative group">
-            <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 group-focus-within:text-gold transition-colors" />
+            <Search className="w-3.5 h-3.5 text-[#161514]/40 absolute left-3 top-1/2 -translate-y-1/2 group-focus-within:text-[#161514] transition-colors" />
             <input
               type="text"
-              placeholder="Search resources..."
-              className="bg-onyx border border-gold/15 text-xs text-ivory rounded-full pl-9 pr-4 py-2 w-56 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-all duration-300 placeholder:text-muted/60"
+              placeholder="Search studio assets..."
+              className="bg-[#F4EFEB] border border-[#EAE4DC] text-xs font-mono text-[#161514] rounded-full pl-8 pr-4 py-1.5 w-52 focus:outline-none focus:border-[#161514] focus:ring-1 focus:ring-[#161514] transition-all duration-300 placeholder:text-[#161514]/40"
             />
           </div>
 
@@ -84,45 +105,27 @@ export function AdminHeader({ setMobileSidebarOpen }: AdminHeaderProps) {
           <div className="relative">
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 text-ivory/70 hover:text-gold rounded-full hover:bg-gold/5 transition-all focus:outline-none"
+              className="relative p-2 text-[#161514]/60 hover:text-[#161514] rounded-full hover:bg-[#EAE4DC]/60 transition-all focus:outline-none"
             >
-              <Bell className="w-4.5 h-4.5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-gold rounded-full ring-2 ring-warm-black animate-pulse" />
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#B65E3E] rounded-full ring-2 ring-[#FAF8F5]" />
             </button>
 
             {showNotifications && (
               <>
                 <div className="fixed inset-0 z-30" onClick={() => setShowNotifications(false)} />
-                <div className="absolute right-0 mt-3 w-80 bg-warm-black border border-gold/20 rounded-lg shadow-xl py-2 z-40 animate-in fade-in slide-in-from-top-2 duration-150">
-                  <div className="px-4 py-2 border-b border-gold/10 flex justify-between items-center">
-                    <span className="text-xs font-semibold text-gold tracking-wider uppercase">Notifications</span>
-                    <span className="text-[10px] bg-gold/10 text-gold px-1.5 py-0.5 rounded">2 New</span>
+                <div className="absolute right-0 mt-3 w-80 bg-[#FAF8F5] border border-[#EAE4DC] rounded-xl shadow-xl py-2 z-40 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="px-4 py-2 border-b border-[#EAE4DC] flex justify-between items-center">
+                    <span className="text-xs font-mono font-semibold text-[#161514] tracking-wider uppercase">Notifications</span>
+                    <span className="text-[10px] bg-[#161514] text-[#FAF8F5] font-mono px-1.5 py-0.5 rounded">All Systems Normal</span>
                   </div>
-                  <div className="max-h-60 overflow-y-auto divide-y divide-gold/5">
-                    <div className="px-4 py-3 hover:bg-gold/5 transition-colors cursor-pointer">
-                      <p className="text-xs text-ivory font-medium">New lead inquiry from Sarah Jenkins</p>
-                      <p className="text-[10px] text-muted mt-1">10 minutes ago • Projects Consultation</p>
-                    </div>
-                    <div className="px-4 py-3 hover:bg-gold/5 transition-colors cursor-pointer">
-                      <p className="text-xs text-ivory font-medium">Newsletter sign-up: david@arc.io</p>
-                      <p className="text-[10px] text-muted mt-1">2 hours ago • Marketing</p>
-                    </div>
+                  <div className="p-3 text-xs text-[#161514]/70">
+                    Database connected. Portfolio sync is operational.
                   </div>
                 </div>
               </>
             )}
           </div>
-
-          <ThemeToggle />
-
-          {/* Site quick preview link */}
-          <Link
-            href="/"
-            target="_blank"
-            className="text-xs border border-gold/20 hover:border-gold px-4 py-2 text-gold hover:bg-gold/5 font-semibold tracking-wider uppercase rounded transition-all duration-200"
-          >
-            View Site
-          </Link>
         </div>
       </header>
     </>

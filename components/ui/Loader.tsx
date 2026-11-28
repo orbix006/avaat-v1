@@ -8,10 +8,10 @@ export function Loader() {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    // Accumulate progress fast then slow near 100
+    // Accumulate progress smoothly
     let raf: number;
     const startTime = performance.now();
-    const totalDuration = 1800;
+    const totalDuration = 600;
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
@@ -24,7 +24,7 @@ export function Loader() {
 
     raf = requestAnimationFrame(tick);
 
-    const timer = setTimeout(() => setVisible(false), 2100);
+    const timer = setTimeout(() => setVisible(false), 750);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -37,9 +37,9 @@ export function Loader() {
       {visible && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: '-8px' }}
-          transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-[9999] bg-onyx flex flex-col items-center justify-center select-none"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: [0.76, 0, 0.24, 1] }}
+          className="fixed inset-0 z-[9999] bg-sand flex flex-col items-center justify-center select-none pointer-events-none"
         >
           {/* Wordmark */}
           <motion.div

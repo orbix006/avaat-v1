@@ -1,16 +1,20 @@
-import Link from 'next/link';
-import { SectionHeading } from '@/components/ui/SectionHeading';
 import { PortfolioClient } from '@/components/sections/PortfolioClient';
 import { getPublishedProjects } from '@/lib/supabase/queries';
+import { PROJECTS } from '@/lib/constants/projects';
+import { PortfolioContent } from '@/lib/content-types';
+
+interface PortfolioProps {
+  content?: PortfolioContent;
+}
 
 // Project Card Skeleton UI
 export function ProjectCardSkeleton() {
   return (
-    <div className="relative aspect-[4/3] w-full bg-warm-black/50 border border-gold/5 overflow-hidden animate-pulse">
+    <div className="relative aspect-[4/5] w-full rounded-2xl bg-stoneBase/60 border border-softBorder overflow-hidden animate-pulse">
       {/* Category badge skeleton */}
-      <div className="absolute top-4 left-4 w-20 h-6 bg-gold/10 z-10" />
+      <div className="absolute top-4 left-4 w-20 h-6 bg-charcoal/10 rounded-full z-10" />
       {/* Info overlay skeleton */}
-      <div className="absolute bottom-4 left-4 right-4 h-12 bg-ivory/5" />
+      <div className="absolute bottom-4 left-4 right-4 h-12 bg-charcoal/5 rounded-xl" />
     </div>
   );
 }
@@ -18,17 +22,17 @@ export function ProjectCardSkeleton() {
 // Portfolio Section Skeleton UI
 export function PortfolioSkeleton() {
   return (
-    <section className="section-pad bg-warm-black relative select-none">
+    <section className="section-pad bg-transparent relative select-none">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10 mb-14">
           <div>
-            <div className="h-4 w-20 bg-gold/5 mb-3 rounded animate-pulse" />
-            <div className="h-10 w-64 bg-ivory/5 rounded animate-pulse" />
+            <div className="h-4 w-24 bg-terracotta/20 mb-3 rounded animate-pulse" />
+            <div className="h-10 w-64 bg-charcoal/10 rounded animate-pulse" />
           </div>
           {/* Mock filters placeholder */}
           <div className="flex flex-wrap gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="w-20 h-9 bg-gold/5 border border-gold/5 rounded animate-pulse" />
+              <div key={i} className="w-20 h-9 bg-stoneBase rounded-full border border-softBorder animate-pulse" />
             ))}
           </div>
         </div>
@@ -43,29 +47,13 @@ export function PortfolioSkeleton() {
 }
 
 // Complete Portfolio Server Component
-export async function Portfolio() {
+export async function Portfolio({ content }: PortfolioProps = {}) {
   try {
-    const projects = await getPublishedProjects();
+    let projects = await getPublishedProjects();
 
-    // Handle overall empty state gracefully
+    // If database returned empty or is not configured, fall back to project portfolio
     if (!projects || projects.length === 0) {
-      return (
-        <section id="portfolio" className="section-pad bg-warm-black relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-onyx via-warm-black to-onyx" />
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center py-20">
-            <SectionHeading eyebrow="Our Work" heading="Selected Projects" center />
-            <p className="font-jost text-muted text-base max-w-lg mx-auto mb-10 leading-relaxed font-light">
-              Our curated portfolio of bespoke interior styling and architectural designs is currently being archived. Please contact our design studio to explore past commissions.
-            </p>
-            <Link
-              href="/contact"
-              className="inline-flex items-center px-8 py-3.5 border border-gold text-gold font-jost text-[10px] tracking-[0.25em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300 shadow-lg"
-            >
-              Enquire About Commissions
-            </Link>
-          </div>
-        </section>
-      );
+      projects = PROJECTS as any;
     }
 
     // Sort:
@@ -76,37 +64,25 @@ export async function Portfolio() {
       if (a.featured !== b.featured) {
         return a.featured ? -1 : 1;
       }
-      if (a.order !== b.order) {
+      if (a.order !== undefined && b.order !== undefined && a.order !== b.order) {
         return a.order - b.order;
       }
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      return 0;
     });
 
     return (
-      <section id="portfolio" className="section-pad bg-warm-black relative overflow-hidden">
+      <section id="portfolio" className="section-pad bg-transparent relative overflow-hidden">
         {/* Soft background luxury glow mapping */}
-        <div className="absolute right-0 top-1/3 w-[500px] h-[500px] rounded-full bg-gold/[0.012] blur-[120px] pointer-events-none" />
+        <div className="absolute right-0 top-1/3 w-[500px] h-[500px] rounded-full bg-sandstone/[0.05] blur-[120px] pointer-events-none" />
         
-        <PortfolioClient projects={sortedProjects} />
+        <PortfolioClient projects={sortedProjects} content={content} />
       </section>
     );
   } catch (error) {
     console.error('Error rendering Portfolio section:', error);
-    // Graceful error fallback state
     return (
-      <section id="portfolio" className="section-pad bg-warm-black relative overflow-hidden">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center py-20">
-          <SectionHeading eyebrow="Our Work" heading="Selected Projects" center />
-          <p className="font-jost text-muted text-sm max-w-md mx-auto mb-8 mt-4">
-            An error occurred while loading our projects catalog. Please contact our studio or try reloading the page.
-          </p>
-          <Link
-            href="/contact"
-            className="inline-flex items-center px-6 py-3 border border-gold text-gold font-jost text-xs tracking-[0.2em] uppercase hover:bg-gold hover:text-onyx transition-all duration-300"
-          >
-            Contact Support
-          </Link>
-        </div>
+      <section id="portfolio" className="section-pad bg-transparent relative overflow-hidden">
+        <PortfolioClient projects={PROJECTS as any} content={content} />
       </section>
     );
   }

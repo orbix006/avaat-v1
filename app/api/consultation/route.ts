@@ -22,12 +22,21 @@ export async function POST(req: NextRequest) {
     // 2. Obtain Supabase server client
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    console.log(`[BOOK CONSULTATION CONNECTION CHECK] URL: ${supabaseUrl ? 'Configured' : 'Missing'}, Anon Key: ${supabaseAnonKey ? 'Configured' : 'Missing'}`);
+    const isConfigured = Boolean(
+      supabaseUrl &&
+      supabaseAnonKey &&
+      !supabaseUrl.includes('your-project-id') &&
+      !supabaseAnonKey.includes('placeholder')
+    );
 
     const supabase = createServerClient();
-    if (!supabase) {
-      console.warn('Supabase URL or Key is missing. Skipping database write and returning mock success.');
-      return NextResponse.json({ success: true, mocked: true });
+    if (!supabase || !isConfigured) {
+      console.warn('Supabase is unconfigured or placeholder. Skipping DB write and returning mock success.');
+      return NextResponse.json({
+        success: true,
+        mocked: true,
+        message: 'Thank you for your inquiry. Our studio will be in touch within 24 hours.'
+      });
     }
 
     // Map user-friendly dropdown options to database enums
@@ -48,8 +57,8 @@ export async function POST(req: NextRequest) {
       '₹50L+': 'above_1Cr',
     };
 
-    const project_type = projectTypeMapping[data.projectType] || 'consultation_only';
-    const budget_range = budgetMapping[data.budget] || 'to_be_discussed';
+    const project_type = (data.projectType && projectTypeMapping[data.projectType]) || 'consultation_only';
+    const budget_range = (data.budget && budgetMapping[data.budget]) || 'to_be_discussed';
 
     // 3. Perform database insert into consultation_requests
     const { data: insertedLead, error } = await supabase
@@ -83,8 +92,8 @@ export async function POST(req: NextRequest) {
       name: data.name,
       email: data.email,
       phone: data.phone,
-      budget: data.budget,
-      projectType: data.projectType,
+      budget: data.budget || 'to_be_discussed',
+      projectType: data.projectType || 'consultation_only',
       message: data.message,
       source: 'website'
     });

@@ -11,6 +11,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { MotionConfig } from "framer-motion";
 import { ToastProvider } from "@/components/ui/Toast";
+import { ArchitecturalBackground } from "@/components/layout/ArchitecturalBackground";
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -98,13 +99,14 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable}`} suppressHydrationWarning>
-      <body className="bg-warm-black text-ivory min-h-screen flex flex-col cursor-none antialiased">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+      <body className="bg-warm-black text-ivory min-h-screen flex flex-col cursor-none antialiased relative">
+        <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false}>
           <MotionConfig reducedMotion="user">
             <LenisProvider>
               <ToastProvider>
                 <Loader />
                 <Cursor />
+                <ArchitecturalBackground />
                 <RootLayoutContent>
                   {children}
                 </RootLayoutContent>

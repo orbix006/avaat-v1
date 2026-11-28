@@ -3,18 +3,13 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --onyx-rgb: 249 249 251;
-    --warm-black-rgb: 255 255 255;
-    --ivory-rgb: 20 20 23;
-    --muted-rgb: 107 114 128;
-  }
-
+  :root,
   .dark {
-    --onyx-rgb: 13 13 13;
-    --warm-black-rgb: 20 20 20;
-    --ivory-rgb: 245 240 232;
-    --muted-rgb: 138 138 138;
+    /* Architectural Palette: Warm Sand & Soft Linen Ground */
+    --warm-black-rgb: 250 248 245; /* Warm Sand #FAF8F5 */
+    --onyx-rgb: 244 239 235;       /* Soft Linen #F4EFEB */
+    --ivory-rgb: 22 21 20;         /* Charcoal #161514 */
+    --muted-rgb: 85 80 74;         /* Crisp Warm Charcoal/Muted #55504A for high contrast */
   }
 
   /* Accessibility override: elements with a gold background must always use dark text/icons */
@@ -24,14 +19,24 @@
   .hover\:bg-gold-light:hover,
   .bg-gold-dark,
   .hover\:bg-gold-dark:hover {
-    --onyx-rgb: 13 13 13 !important;
+    --onyx-rgb: 22 21 20 !important;
   }
 
   body {
-    @apply bg-warm-black text-ivory font-jost antialiased selection:bg-gold selection:text-onyx;
+    @apply bg-warm-black text-ivory font-jost antialiased selection:bg-terracotta selection:text-white;
+    color: #161514;
   }
 
-  /* Custom thin scrollbar */
+  h1, h2, h3, h4, h5, h6 {
+    color: #161514;
+    font-family: var(--font-cormorant), serif;
+  }
+
+  p {
+    color: #55504A;
+  }
+
+  /* Custom thin scrollbar in warm brass & stone */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -42,12 +47,12 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #c9a84c;
+    background: #c4a066;
     border-radius: 3px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #e8d49e;
+    background: #b65e3e;
   }
 
   /* Hide default cursor on desktop/mouse devices to support custom Cursor component */
@@ -69,29 +74,266 @@
   }
 }
 
+/* Ambient architectural background patterns & textures */
+.arch-grid-bg {
+  background-size: 80px 80px;
+  background-image: 
+    linear-gradient(to right, rgba(22, 21, 20, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 21, 20, 0.025) 1px, transparent 1px);
+}
+.dark .arch-grid-bg {
+  background-image: 
+    linear-gradient(to right, rgba(250, 248, 245, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(250, 248, 245, 0.035) 1px, transparent 1px);
+}
+
+.ambient-glow-1 {
+  background: radial-gradient(circle at 15% 20%, rgba(223, 216, 206, 0.65) 0%, rgba(250, 248, 245, 0) 55%);
+}
+.dark .ambient-glow-1 {
+  background: radial-gradient(circle at 15% 20%, rgba(45, 40, 36, 0.55) 0%, rgba(22, 21, 20, 0) 55%);
+}
+
+.ambient-glow-2 {
+  background: radial-gradient(circle at 85% 75%, rgba(182, 94, 62, 0.07) 0%, rgba(250, 248, 245, 0) 60%);
+}
+.dark .ambient-glow-2 {
+  background: radial-gradient(circle at 85% 75%, rgba(182, 94, 62, 0.12) 0%, rgba(22, 21, 20, 0) 60%);
+}
+
+.editorial-glass {
+  background: rgba(250, 248, 245, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.dark .editorial-glass {
+  background: rgba(22, 21, 20, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.card-editorial {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(22, 21, 20, 0.07);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.dark .card-editorial {
+  background: rgba(28, 26, 24, 0.65);
+  border-color: rgba(250, 248, 245, 0.08);
+}
+.card-editorial:hover {
+  transform: translateY(-4px);
+  border-color: rgba(182, 94, 62, 0.25);
+  box-shadow: 0 16px 36px -12px rgba(22, 21, 20, 0.06);
+}
+
+/* Subtle film grain / natural paper texture overlay */
+.noise-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* Architectural linework subtle glow */
+.arch-vector {
+  stroke: rgba(22, 21, 20, 0.12);
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.dark .arch-vector {
+  stroke: rgba(250, 248, 245, 0.12);
+}
+
+.arch-vector-accent {
+  stroke: rgba(182, 94, 62, 0.22);
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.dark .arch-vector-accent {
+  stroke: rgba(196, 160, 102, 0.35);
+}
+
+.arch-text {
+  font-family: monospace;
+  font-size: 8px;
+  fill: rgba(22, 21, 20, 0.35);
+  letter-spacing: 0.15em;
+}
+.dark .arch-text {
+  fill: rgba(250, 248, 245, 0.35);
+}
+
+.arch-text-accent {
+  font-family: monospace;
+  font-size: 8px;
+  fill: rgba(182, 94, 62, 0.6);
+  letter-spacing: 0.15em;
+}
+.dark .arch-text-accent {
+  fill: rgba(196, 160, 102, 0.7);
+}
+
+/* Section background transparency so architectural backdrop shines through seamlessly */
+main section.bg-warm-black,
+main section.bg-onyx,
+main section {
+  background-color: transparent !important;
+}
+
+/* Hero Section: integrate background slideshow so architectural drawing and paper backdrop take center stage */
+main section:first-of-type > div.absolute.inset-0.z-0 {
+  opacity: 0.08 !important;
+  mix-blend-mode: multiply !important;
+  filter: grayscale(60%) contrast(90%) !important;
+  pointer-events: none !important;
+}
+.dark main section:first-of-type > div.absolute.inset-0.z-0 {
+  opacity: 0.12 !important;
+  mix-blend-mode: screen !important;
+  filter: grayscale(40%) !important;
+}
+
+/* Suppress heavy dark overlay gradient in hero */
+main section:first-of-type > div.bg-gradient-to-t {
+  display: none !important;
+}
+
+/* Subtle particle canvas in hero */
+main section:first-of-type canvas {
+  opacity: 0.18 !important;
+}
+
+/* Hero decorative wordmark AVAAT */
+main section:first-of-type span.font-cormorant.text-gold\/5 {
+  color: rgba(22, 21, 20, 0.03) !important;
+}
+.dark main section:first-of-type span.font-cormorant.text-gold\/5 {
+  color: rgba(250, 248, 245, 0.04) !important;
+}
+
+/* Subpage banner gradients softened to reveal architectural background */
+main section > div.absolute.inset-0.bg-gradient-to-br {
+  opacity: 0.35 !important;
+  pointer-events: none !important;
+}
+
+/* Warm architectural continuity for sections with light foreground elements (e.g. SocialConnect & Contact) */
+main section.bg-\[\#0F0F10\] {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-top: 1px solid rgba(22, 21, 20, 0.08) !important;
+}
+
+main section.bg-\[\#0F0F10\] h2,
+main section.bg-\[\#0F0F10\] h3,
+main section.bg-\[\#0F0F10\] span.text-\[\#F5EFE6\] {
+  color: #161514 !important;
+}
+
+main section.bg-\[\#0F0F10\] p.text-\[\#F5EFE6\]\/70,
+main section.bg-\[\#0F0F10\] p.text-\[\#F5EFE6\]\/60 {
+  color: #7D776F !important;
+}
+
+main section.bg-\[\#0F0F10\] a {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(12px) !important;
+  border-color: rgba(22, 21, 20, 0.08) !important;
+  box-shadow: 0 4px 20px -2px rgba(22, 21, 20, 0.03) !important;
+}
+
+main section.bg-\[\#0F0F10\] a:hover {
+  border-color: rgba(182, 94, 62, 0.3) !important;
+  box-shadow: 0 16px 36px -12px rgba(22, 21, 20, 0.07) !important;
+}
+
+/* Subtle architectural divider lines between sections */
+main section {
+  border-top: 1px solid rgba(22, 21, 20, 0.06);
+}
+.dark main section {
+  border-top: 1px solid rgba(250, 248, 245, 0.06);
+}
+main section:first-of-type {
+  border-top: none;
+}
+
+/* Architectural Card Surfaces */
+.card-editorial,
+.bg-warm-black\/50,
+.bg-warm-black.border {
+  background-color: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: rgba(22, 21, 20, 0.08) !important;
+  box-shadow: 0 4px 20px -2px rgba(22, 21, 20, 0.03);
+}
+.dark .card-editorial,
+.dark .bg-warm-black\/50,
+.dark .bg-warm-black.border {
+  background-color: rgba(28, 26, 24, 0.7) !important;
+  border-color: rgba(250, 248, 245, 0.08) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.2);
+}
+.card-editorial:hover,
+.bg-warm-black.border:hover {
+  border-color: rgba(182, 94, 62, 0.3) !important;
+  box-shadow: 0 16px 36px -12px rgba(22, 21, 20, 0.07);
+}
+.dark .card-editorial:hover,
+.dark .bg-warm-black.border:hover {
+  border-color: rgba(196, 160, 102, 0.35) !important;
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.35);
+}
+
+/* Architectural Header & Panel Glass */
+.bg-onyx\/95,
+header.bg-onyx\/95 {
+  background-color: rgba(250, 248, 245, 0.85) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(22, 21, 20, 0.08) !important;
+}
+.dark .bg-onyx\/95,
+.dark header.bg-onyx\/95 {
+  background-color: rgba(22, 21, 20, 0.88) !important;
+  border-color: rgba(250, 248, 245, 0.08) !important;
+}
+
+/* Architectural Footer */
+footer.bg-onyx {
+  background-color: rgba(244, 239, 235, 0.8) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(22, 21, 20, 0.08) !important;
+}
+.dark footer.bg-onyx {
+  background-color: rgba(22, 21, 20, 0.85) !important;
+  border-top: 1px solid rgba(250, 248, 245, 0.08) !important;
+}
+
 @layer components {
   .gold-btn-primary {
-    @apply inline-flex items-center justify-center px-8 py-3 bg-gold text-onyx font-jost font-medium tracking-wide transition-all duration-300 hover:bg-gold-light hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-warm-black;
+    @apply inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-charcoal text-white font-mono text-[11px] uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:bg-terracotta hover:-translate-y-0.5 shadow-sm;
   }
 
   .gold-btn-outline {
-    @apply inline-flex items-center justify-center px-8 py-3 border border-gold text-gold font-jost font-medium tracking-wide transition-all duration-300 hover:bg-gold hover:text-onyx hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-gold focus:ring-offset-2 focus:ring-offset-warm-black;
+    @apply inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white/70 text-charcoal border border-softBorder font-mono text-[11px] uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:border-charcoal hover:bg-white hover:-translate-y-0.5 shadow-sm;
   }
 
   .section-pad {
-    @apply py-24 md:py-32 lg:py-40;
+    @apply py-20 md:py-28 lg:py-32;
   }
 
   .eyebrow {
-    @apply text-gold font-jost font-semibold uppercase tracking-[0.2em] text-sm md:text-base;
+    @apply font-mono text-terracotta uppercase tracking-[0.28em] text-[11px] sm:text-xs font-semibold;
   }
 
   .section-heading {
-    @apply font-cormorant text-4xl md:text-6xl lg:text-7xl leading-tight text-ivory mb-6;
+    @apply font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.04] text-charcoal mb-4 font-light tracking-tight;
   }
 
   .gold-line {
-    @apply w-24 h-[1px] bg-gold block my-8;
+    @apply w-24 h-[1px] bg-terracotta/40 block my-8;
   }
 }
-

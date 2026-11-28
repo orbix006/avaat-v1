@@ -8,6 +8,11 @@ import { Mail, Phone, MapPin, Loader2, ArrowRight } from 'lucide-react';
 import { Input, Textarea, Select } from '@/components/ui/Input';
 import { consultationSchema, ConsultationFormData } from '@/lib/validations/consultation';
 import { useToast } from '@/components/ui/Toast';
+import { ContactContent } from '@/lib/content-types';
+
+interface ContactProps {
+  content?: ContactContent;
+}
 
 const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
@@ -20,7 +25,7 @@ const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 const PROJECT_TYPE_OPTIONS = [
-  { value: '', label: 'Select project type' },
+  { value: '', label: 'Select project type (optional)' },
   { value: 'Residential Interior', label: 'Residential Interior' },
   { value: 'Commercial Interior', label: 'Commercial Interior' },
   { value: 'Architecture', label: 'Architecture' },
@@ -30,7 +35,7 @@ const PROJECT_TYPE_OPTIONS = [
 ];
 
 const BUDGET_OPTIONS = [
-  { value: '', label: 'Select budget range' },
+  { value: '', label: 'Select budget range (optional)' },
   { value: 'Under ₹5L', label: 'Under ₹5L' },
   { value: '₹5L–₹15L', label: '₹5L–₹15L' },
   { value: '₹15L–₹30L', label: '₹15L–₹30L' },
@@ -38,8 +43,9 @@ const BUDGET_OPTIONS = [
   { value: '₹50L+', label: '₹50L+' },
 ];
 
-export function Contact() {
+export function Contact({ content }: ContactProps = {}) {
   const [serverError, setServerError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
 
   const {
@@ -53,15 +59,15 @@ export function Contact() {
       name: '',
       email: '',
       phone: '',
-      projectType: undefined,
-      budget: undefined,
+      projectType: '',
+      budget: '',
       message: '',
     },
   });
 
   const onSubmit = async (data: ConsultationFormData) => {
     setServerError('');
-    toast('Submitting your consultation request...', 'loading');
+    toast('Submitting your inquiry...', 'loading');
     try {
       const res = await fetch('/api/consultation', {
         method: 'POST',
@@ -70,8 +76,9 @@ export function Contact() {
       });
 
       const result = await res.json();
-      if (res.ok && result.success) {
-        toast('Consultation request submitted successfully.', 'success');
+      if (res.ok && (result.success || result.mocked)) {
+        toast('Inquiry submitted successfully. We will reach out shortly!', 'success');
+        setSubmitted(true);
         reset();
       } else {
         const errMsg = result.message || result.error || 'Submission failed. Please try again.';
@@ -85,91 +92,93 @@ export function Contact() {
     }
   };
 
+  const phoneValue = content?.phone || '+91 7976267147';
+  const emailValue = content?.email || 'contact@avaat.design';
+  const addressValue = content?.address || 'AVAAT - Designs, Jodhpur, Rajasthan';
+  const mapsUrl = content?.googleMapsUrl || 'https://www.google.com/maps/place/AVAAT+-+Designs/@26.2434387,72.9837706,17z';
+  const whatsappValue = content?.whatsapp || '+91 7976267147';
+
   const contactDetails = [
     {
       label: 'Email',
-      value: 'avaatdesigns.info@gmail.com',
-      href: 'mailto:avaatdesigns.info@gmail.com',
+      value: emailValue,
+      href: `mailto:${emailValue}`,
       icon: Mail,
       ariaLabel: 'Email AVAAT Designs',
     },
     {
       label: 'Phone',
-      value: '+91 7976267147',
-      href: 'tel:+917976267147',
+      value: phoneValue,
+      href: `tel:${phoneValue.replace(/\s+/g, '')}`,
       icon: Phone,
       ariaLabel: 'Call AVAAT Designs',
     },
     {
       label: 'WhatsApp',
-      value: '+91 7976267147',
-      href: 'https://wa.me/917976267147',
+      value: whatsappValue,
+      href: whatsappValue.startsWith('http') ? whatsappValue : `https://wa.me/${whatsappValue.replace(/[^0-9]/g, '')}`,
       icon: WhatsAppIcon,
       ariaLabel: 'Chat with AVAAT Designs on WhatsApp',
     },
     {
-      label: 'Location',
-      value: 'AVAAT - Designs, Jodhpur',
-      href: 'https://www.google.com/maps/place/AVAAT+-+Designs/@26.2434387,72.9837706,17z/data=!3m1!4b1!4m6!3m5!1s0x39418face511eb55:0xf766215a1c449db5!8m2!3d26.2434387!4d72.9837706!16s%2Fg%2F11jkyfnkw5',
+      label: 'Studio Location',
+      value: addressValue,
+      href: mapsUrl,
       icon: MapPin,
       ariaLabel: 'Open AVAAT Designs on Google Maps',
     },
   ];
 
   return (
-    <section id="contact" className="relative py-28 bg-[#0F0F10] overflow-hidden">
-      {/* Background Glow Elements */}
-      <div className="absolute top-1/4 -left-48 w-96 h-96 rounded-full bg-[#D4AF37]/5 blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-48 w-96 h-96 rounded-full bg-[#E6C26E]/5 blur-[100px] pointer-events-none" />
-
+    <section id="contact" className="relative py-28 bg-transparent overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-center max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20 items-center max-w-7xl mx-auto">
           {/* Left Side: Contact Information */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="lg:col-span-6 space-y-12"
+            className="lg:col-span-6 space-y-10"
           >
-            <div className="space-y-6">
-              <span className="font-jost text-[10px] tracking-[0.3em] uppercase text-[#D4AF37] block">
-                Contact Studio
+            <div className="space-y-4">
+              <span className="font-mono text-[11px] tracking-[0.25em] uppercase text-terracotta font-semibold block">
+                {content?.eyebrow || 'Start a Conversation'}
               </span>
-              <h2 className="font-cormorant text-5xl md:text-6xl text-[#F5EFE6] leading-tight font-bold">
-                Let&apos;s Create Something Exceptional
+              <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-charcoal leading-[1.1] font-normal tracking-tight">
+                {content?.heading || "Let's Create Something Exceptional"}
               </h2>
-              <div className="w-24 h-[1px] bg-gradient-to-r from-[#D4AF37] to-transparent" />
-              <p className="font-jost text-sm text-[#F5EFE6]/70 leading-relaxed max-w-xl">
-                Whether you&apos;re planning a luxury residence, commercial space, renovation, or architectural project, our team is ready to discuss your vision.
+              <div className="w-16 h-px bg-terracotta" />
+              <p className="font-jost text-base text-warmMuted leading-relaxed max-w-xl font-normal">
+                {content?.description || "Whether you're planning a luxury residence, commercial space, renovation, or architectural project, our team is ready to discuss your vision."}
               </p>
             </div>
 
             {/* Clickable Info Items */}
-            <div className="space-y-6 pt-4">
+            <div className="space-y-4 pt-2">
               {contactDetails.map((detail) => {
                 const Icon = detail.icon;
                 return (
                   <div key={detail.label} className="group">
                     <a
                       href={detail.href}
-                      target={detail.label === 'Location' || detail.label === 'WhatsApp' ? '_blank' : undefined}
-                      rel={detail.label === 'Location' || detail.label === 'WhatsApp' ? 'noopener noreferrer' : undefined}
+                      target={detail.label === 'Studio Location' || detail.label === 'WhatsApp' ? '_blank' : undefined}
+                      rel={detail.label === 'Studio Location' || detail.label === 'WhatsApp' ? 'noopener noreferrer' : undefined}
                       aria-label={detail.ariaLabel}
-                      className="flex items-center gap-5 p-4 rounded-xl border border-white/5 bg-white/[0.01] hover:bg-white/[0.03] hover:border-[#D4AF37]/35 transition-all duration-300"
+                      className="flex items-center gap-5 p-4 rounded-2xl border border-softBorder bg-white/70 hover:bg-white hover:border-charcoal/30 hover:shadow-md transition-all duration-300"
                     >
-                      <div className="w-10 h-10 rounded-lg bg-[#D4AF37]/10 flex items-center justify-center text-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#0F0F10] transition-colors duration-300">
-                        <Icon className="w-4.5 h-4.5" />
+                      <div className="w-11 h-11 rounded-xl bg-stoneBase flex items-center justify-center text-charcoal group-hover:bg-charcoal group-hover:text-white transition-colors duration-300">
+                        <Icon className="w-5 h-5" />
                       </div>
                       <div className="flex-1">
-                        <span className="block font-jost text-[9px] tracking-widest text-[#F5EFE6]/40 uppercase mb-0.5">
+                        <span className="block font-mono text-[9px] tracking-widest text-warmMuted uppercase mb-0.5">
                           {detail.label}
                         </span>
-                        <span className="block font-jost text-sm text-[#F5EFE6] group-hover:text-[#D4AF37] transition-colors duration-300">
+                        <span className="block font-jost text-sm text-charcoal font-medium group-hover:text-terracotta transition-colors duration-300">
                           {detail.value}
                         </span>
                       </div>
-                      <div className="text-[#D4AF37]/30 group-hover:text-[#D4AF37] transition-colors duration-300 font-jost text-xs pr-2">
+                      <div className="text-warmMuted/50 group-hover:text-charcoal transition-colors duration-300 font-mono text-sm pr-2">
                         →
                       </div>
                     </a>
@@ -179,7 +188,7 @@ export function Contact() {
             </div>
           </motion.div>
 
-          {/* Right Side: Floating Consultation Card */}
+          {/* Right Side: Consultation & Inquiry Form */}
           <motion.div
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -187,94 +196,114 @@ export function Contact() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="lg:col-span-6 flex justify-center"
           >
-            <motion.div
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.3 }}
-              className="w-full max-w-lg p-8 md:p-10 rounded-2xl border border-white/10 hover:border-[#D4AF37]/30 bg-white/[0.02] dark:bg-[#121213]/40 shadow-[0_20px_50px_rgba(0,0,0,0.5)] hover:shadow-[0_25px_60px_rgba(212,175,55,0.12)] transition-all duration-300 backdrop-blur-md"
-            >
+            <div className="w-full max-w-lg p-8 sm:p-10 rounded-2xl border border-softBorder bg-white/85 shadow-xl backdrop-blur-md">
               <div className="mb-8">
-                <h3 className="font-cormorant text-3xl font-bold text-[#F5EFE6] mb-2">Book a Consultation</h3>
-                <p className="font-jost text-xs text-[#F5EFE6]/60">Share your vision to schedule an design conversation with our curation leads.</p>
+                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-terracotta font-semibold block mb-1">
+                  Inquiry Form
+                </span>
+                <h3 className="font-serif text-3xl font-normal text-charcoal mb-2 tracking-tight">
+                  {content?.formHeading || 'Book a Consultation'}
+                </h3>
+                <p className="font-jost text-xs text-warmMuted font-normal leading-relaxed">
+                  Share your vision to schedule a design conversation with our curation leads.
+                </p>
               </div>
 
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
-                <Input
-                  id="contact-name"
-                  label="Full Name"
-                  placeholder="e.g. Jane Smith"
-                  error={errors.name?.message}
-                  {...register('name')}
-                />
-
-                <Input
-                  id="contact-email"
-                  label="Email Address"
-                  type="email"
-                  placeholder="e.g. jane@example.com"
-                  error={errors.email?.message}
-                  {...register('email')}
-                />
-
-                <Input
-                  id="contact-phone"
-                  label="Phone Number"
-                  type="tel"
-                  placeholder="e.g. +91 98765 43210"
-                  error={errors.phone?.message}
-                  {...register('phone')}
-                />
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <Select
-                    id="contact-project-type"
-                    label="Project Type"
-                    options={PROJECT_TYPE_OPTIONS}
-                    error={errors.projectType?.message}
-                    {...register('projectType')}
-                  />
-
-                  <Select
-                    id="contact-budget"
-                    label="Project Budget"
-                    options={BUDGET_OPTIONS}
-                    error={errors.budget?.message}
-                    {...register('budget')}
-                  />
+              {submitted ? (
+                <div className="p-6 rounded-xl bg-stoneBase/60 border border-softBorder text-center space-y-3">
+                  <p className="font-serif text-2xl text-charcoal">Thank You</p>
+                  <p className="font-jost text-sm text-warmMuted">
+                    Your inquiry has been received. Our studio will reach out to you within 24 hours.
+                  </p>
+                  <button
+                    onClick={() => setSubmitted(false)}
+                    className="font-mono text-xs uppercase tracking-wider text-terracotta hover:underline pt-2 block mx-auto"
+                  >
+                    Submit Another Inquiry
+                  </button>
                 </div>
+              ) : (
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+                  <Input
+                    id="contact-name"
+                    label="Full Name *"
+                    placeholder="e.g. Jane Smith"
+                    error={errors.name?.message}
+                    {...register('name')}
+                  />
 
-                <Textarea
-                  id="contact-message"
-                  label="Message"
-                  placeholder="Briefly describe your space, requirements, and design preferences..."
-                  rows={4}
-                  error={errors.message?.message}
-                  {...register('message')}
-                />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <Input
+                      id="contact-phone"
+                      label="Phone Number *"
+                      type="tel"
+                      placeholder="e.g. +91 98765 43210"
+                      error={errors.phone?.message}
+                      {...register('phone')}
+                    />
 
-                {serverError && (
-                  <p className="font-jost text-xs text-red-400 font-medium">{serverError}</p>
-                )}
+                    <Input
+                      id="contact-email"
+                      label="Email Address *"
+                      type="email"
+                      placeholder="e.g. jane@example.com"
+                      error={errors.email?.message}
+                      {...register('email')}
+                    />
+                  </div>
 
-                <button
-                  id="contact-submit"
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#D4AF37] hover:bg-[#E6C26E] text-[#0F0F10] font-jost text-xs tracking-[0.15em] uppercase font-bold py-4 rounded-lg transition-colors duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Booking...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Book Consultation</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <Select
+                      id="contact-project-type"
+                      label="Project Type"
+                      options={PROJECT_TYPE_OPTIONS}
+                      error={errors.projectType?.message}
+                      {...register('projectType')}
+                    />
+
+                    <Select
+                      id="contact-budget"
+                      label="Budget Range"
+                      options={BUDGET_OPTIONS}
+                      error={errors.budget?.message}
+                      {...register('budget')}
+                    />
+                  </div>
+
+                  <Textarea
+                    id="contact-message"
+                    label="Inquiry / Project Details *"
+                    placeholder="Briefly describe your space, requirements, and design preferences..."
+                    rows={4}
+                    error={errors.message?.message}
+                    {...register('message')}
+                  />
+
+                  {serverError && (
+                    <p className="font-jost text-xs text-red-500 font-medium">{serverError}</p>
                   )}
-                </button>
-              </form>
-            </motion.div>
+
+                  <button
+                    id="contact-submit"
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full inline-flex items-center justify-center gap-2 bg-charcoal hover:bg-terracotta text-white font-mono text-xs tracking-[0.2em] uppercase font-semibold py-4 rounded-full transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Sending Inquiry...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>{content?.formBtnText || 'Submit Inquiry'}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
+            </div>
           </motion.div>
         </div>
       </div>

@@ -20,7 +20,7 @@ export function SectionHeading({
   subheading,
   subtext,
   center = false,
-  light = false,
+  light: _light = false,
   className,
 }: SectionHeadingProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -45,7 +45,7 @@ export function SectionHeading({
             initial={{ y: '100%', opacity: 0 }}
             animate={inView ? { y: 0, opacity: 1 } : {}}
             transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="eyebrow block"
+            className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.28em] font-semibold text-terracotta block"
           >
             {eyebrow}
           </motion.span>
@@ -55,8 +55,7 @@ export function SectionHeading({
       <div className="overflow-hidden">
         <motion.h2
           className={cn(
-            'font-cormorant text-4xl md:text-5xl lg:text-7xl leading-tight font-normal mb-0 tracking-wide',
-            light ? 'text-onyx' : 'text-ivory'
+            'font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.05] font-light text-charcoal mb-0 tracking-tight'
           )}
         >
           {words.map((word, idx) => (
@@ -77,7 +76,7 @@ export function SectionHeading({
         </motion.h2>
       </div>
 
-      <GoldDivider center={center} className="my-6" />
+      <GoldDivider center={center} className="my-5" />
 
       {finalSubtext && (
         <div className={cn('overflow-hidden', center ? 'mx-auto max-w-2xl' : 'max-w-2xl')}>
@@ -85,10 +84,7 @@ export function SectionHeading({
             initial={{ y: 20, opacity: 0 }}
             animate={inView ? { y: 0, opacity: 1 } : {}}
             transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className={cn(
-              'font-jost text-base md:text-lg leading-relaxed font-light',
-              light ? 'text-onyx/75' : 'text-muted'
-            )}
+            className="font-jost text-base sm:text-lg leading-relaxed font-normal text-warmMuted"
           >
             {finalSubtext}
           </motion.p>

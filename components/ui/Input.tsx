@@ -13,7 +13,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       {label && (
         <label
           htmlFor={id}
-          className="block font-jost text-xs text-muted tracking-[0.15em] uppercase mb-3"
+          className="block font-mono text-[11px] tracking-[0.18em] uppercase text-charcoal/80 mb-2 font-medium"
         >
           {label}
         </label>
@@ -22,15 +22,15 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         id={id}
         className={cn(
-          'w-full bg-transparent border-b border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory placeholder:text-muted/40 outline-none transition-all duration-300',
-          'focus:border-gold',
+          'w-full bg-white/80 border border-softBorder rounded-xl px-4 py-3 font-jost text-sm text-charcoal placeholder:text-warmMuted/60 outline-none transition-all duration-300',
+          'focus:border-charcoal focus:bg-white focus:ring-1 focus:ring-charcoal/10',
           error && 'border-red-500/70 focus:border-red-500',
           className
         )}
         {...props}
       />
       {error && (
-        <p className="mt-2 font-jost text-xs text-red-400">{error}</p>
+        <p className="mt-1.5 font-jost text-xs text-red-500 font-medium">{error}</p>
       )}
     </div>
   )
@@ -49,7 +49,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       {label && (
         <label
           htmlFor={id}
-          className="block font-jost text-xs text-muted tracking-[0.15em] uppercase mb-3"
+          className="block font-mono text-[11px] tracking-[0.18em] uppercase text-charcoal/80 mb-2 font-medium"
         >
           {label}
         </label>
@@ -59,15 +59,15 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         id={id}
         rows={4}
         className={cn(
-          'w-full bg-transparent border-b border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory placeholder:text-muted/40 outline-none transition-all duration-300 resize-none',
-          'focus:border-gold',
+          'w-full bg-white/80 border border-softBorder rounded-xl px-4 py-3 font-jost text-sm text-charcoal placeholder:text-warmMuted/60 outline-none transition-all duration-300 resize-none',
+          'focus:border-charcoal focus:bg-white focus:ring-1 focus:ring-charcoal/10',
           error && 'border-red-500/70 focus:border-red-500',
           className
         )}
         {...props}
       />
       {error && (
-        <p className="mt-2 font-jost text-xs text-red-400">{error}</p>
+        <p className="mt-1.5 font-jost text-xs text-red-500 font-medium">{error}</p>
       )}
     </div>
   )
@@ -87,7 +87,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
       {label && (
         <label
           htmlFor={id}
-          className="block font-jost text-xs text-muted tracking-[0.15em] uppercase mb-3"
+          className="block font-mono text-[11px] tracking-[0.18em] uppercase text-charcoal/80 mb-2 font-medium"
         >
           {label}
         </label>
@@ -96,21 +96,21 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         ref={ref}
         id={id}
         className={cn(
-          'w-full bg-warm-black border-b border-gold/25 pb-3 pt-1 font-jost text-sm text-ivory outline-none transition-all duration-300 cursor-pointer appearance-none',
-          'focus:border-gold',
+          'w-full bg-white/80 border border-softBorder rounded-xl px-4 py-3 font-jost text-sm text-charcoal outline-none transition-all duration-300 cursor-pointer',
+          'focus:border-charcoal focus:bg-white',
           error && 'border-red-500/70',
           className
         )}
         {...props}
       >
         {options.map((o) => (
-          <option key={o.value} value={o.value} className="bg-warm-black">
+          <option key={o.value} value={o.value} className="bg-white text-charcoal">
             {o.label}
           </option>
         ))}
       </select>
       {error && (
-        <p className="mt-2 font-jost text-xs text-red-400">{error}</p>
+        <p className="mt-1.5 font-jost text-xs text-red-500 font-medium">{error}</p>
       )}
     </div>
   )

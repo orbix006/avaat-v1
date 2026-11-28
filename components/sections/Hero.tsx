@@ -6,10 +6,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { HeroSlide, SiteSettings } from '@/types/database';
+import { HeroContent } from '@/lib/content-types';
 
 interface HeroProps {
   slides?: HeroSlide[];
   settings?: SiteSettings;
+  content?: HeroContent;
 }
 
 const fallbackSlides: HeroSlide[] = [
@@ -57,9 +59,24 @@ const fallbackSlides: HeroSlide[] = [
   }
 ];
 
-export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
+export function Hero({ slides = [], settings: _settings = {}, content }: HeroProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const activeSlides = slides && slides.length > 0 ? slides : fallbackSlides;
+  const baseSlides = slides && slides.length > 0 ? slides : fallbackSlides;
+  const activeSlides = content
+    ? [
+        {
+          ...baseSlides[0],
+          heading: `${content.headingLine1} ${content.headingLine2}`,
+          subheading: content.description || baseSlides[0].subheading,
+          ctaPrimaryLabel: content.primaryBtnText || baseSlides[0].ctaPrimaryLabel,
+          ctaPrimaryHref: content.primaryBtnHref || baseSlides[0].ctaPrimaryHref,
+          ctaSecondaryLabel: content.secondaryBtnText || baseSlides[0].ctaSecondaryLabel,
+          ctaSecondaryHref: content.secondaryBtnHref || baseSlides[0].ctaSecondaryHref,
+          backgroundImage: content.bgImage || baseSlides[0].backgroundImage,
+        },
+        ...baseSlides.slice(1),
+      ]
+    : baseSlides;
   const [current, setCurrent] = useState(0);
 
   // Auto-rotate slides every 8 seconds
@@ -207,13 +224,13 @@ export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
         </AnimatePresence>
       </div>
 
-      {/* Luxury Gradient Dark Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-onyx via-onyx/50 to-onyx/40 z-10 pointer-events-none" />
+      {/* Luxury Soft Tint Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-sand via-sand/85 to-sand/65 z-10 pointer-events-none" />
 
-      {/* Floating Gold Particles Canvas */}
+      {/* Floating Subtle Particles Canvas */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 z-10 pointer-events-none mix-blend-screen opacity-70"
+        className="absolute inset-0 z-10 pointer-events-none opacity-30"
       />
 
       {/* Vertical Accent Grid Lines */}
@@ -221,24 +238,24 @@ export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
         className="absolute top-0 bottom-0 w-px z-10 hidden md:block"
         style={{
           left: '8%',
-          background: 'linear-gradient(to bottom, transparent, rgba(201,168,76,0.08) 20%, rgba(201,168,76,0.08) 80%, transparent)',
+          background: 'linear-gradient(to bottom, transparent, rgba(22,21,20,0.06) 20%, rgba(22,21,20,0.06) 80%, transparent)',
         }}
       />
       <div
         className="absolute top-0 bottom-0 w-px z-10 hidden md:block"
         style={{
           right: '8%',
-          background: 'linear-gradient(to bottom, transparent, rgba(201,168,76,0.08) 20%, rgba(201,168,76,0.08) 80%, transparent)',
+          background: 'linear-gradient(to bottom, transparent, rgba(22,21,20,0.06) 20%, rgba(22,21,20,0.06) 80%, transparent)',
         }}
       />
 
       {/* Background Decorative Wordmark */}
       <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center pointer-events-none overflow-hidden select-none">
         <span 
-          className="font-cormorant text-gold/5 font-bold tracking-[0.25em] uppercase whitespace-nowrap"
+          className="font-serif text-charcoal/[0.03] font-bold tracking-[0.25em] uppercase whitespace-nowrap"
           style={{ fontSize: 'clamp(4rem, 18vw, 12rem)' }}
         >
-          AVAAT
+          {content?.wordmark || 'AVAAT'}
         </span>
       </div>
 
@@ -250,11 +267,11 @@ export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
             initial={{ opacity: 0, x: -15 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2, ease: 'easeOut' }}
-            className="flex items-center gap-3 mb-8"
+            className="inline-flex items-center space-x-3 mb-6"
           >
-            <div className="w-8 h-px bg-gold" />
-            <span className="font-jost text-[10px] text-gold tracking-[0.3em] uppercase">
-              Architectural & Interior Design
+            <span className="w-2 h-2 rounded-full bg-terracotta" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.28em] font-semibold text-terracotta">
+              {content?.eyebrow || 'Architecture • Spatial Form • Interior Design'}
             </span>
           </motion.div>
 
@@ -267,16 +284,23 @@ export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -25 }}
                 transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                className="font-cormorant text-4xl md:text-6xl lg:text-[5.5rem] leading-[1.08] text-ivory tracking-wide font-light"
+                className="font-serif text-5xl sm:text-7xl lg:text-8xl leading-[1.04] text-charcoal tracking-tight font-light"
               >
-                {/* Highlights the first part before the period if present */}
-                {activeSlide.heading.includes('.') ? (
+                {current === 0 && content ? (
+                  <>
+                    <span>{content.headingLine1}</span>
+                    <br />
+                    <span className="italic font-extralight text-warmMuted block mt-2">
+                      {content.headingLine2}
+                    </span>
+                  </>
+                ) : activeSlide.heading.includes('.') ? (
                   <>
                     <span>{activeSlide.heading.split('.')[0]}.</span>
                     <br />
-                    <em className="text-gold not-italic block mt-1 font-light">
+                    <span className="italic font-extralight text-warmMuted block mt-2">
                       {activeSlide.heading.split('.')[1].trim()}
-                    </em>
+                    </span>
                   </>
                 ) : (
                   activeSlide.heading
@@ -286,7 +310,7 @@ export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
           </div>
 
           {/* Subtext description */}
-          <div className="min-h-0 md:min-h-[90px] h-auto mt-8">
+          <div className="min-h-0 md:min-h-[90px] h-auto mt-6">
             <AnimatePresence mode="wait">
               <motion.p
                 key={current}
@@ -294,7 +318,7 @@ export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.7, delay: 0.15, ease: 'easeOut' }}
-                className="font-jost text-sm md:text-base text-muted max-w-xl leading-relaxed"
+                className="font-jost text-base sm:text-lg text-warmMuted max-w-2xl leading-relaxed font-normal"
               >
                 {activeSlide.subheading}
               </motion.p>
@@ -311,7 +335,7 @@ export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
             <Link
               href={activeSlide.ctaPrimaryHref || '/portfolio'}
               id="hero-cta-primary"
-              className="inline-flex items-center justify-center px-7 py-3 bg-gold text-onyx font-jost text-[10px] tracking-[0.2em] uppercase hover:bg-gold-light hover:shadow-lg hover:shadow-gold/10 transition-all duration-300 group"
+              className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-charcoal text-white font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase font-semibold hover:bg-terracotta transition-colors shadow-sm group"
             >
               {activeSlide.ctaPrimaryLabel || 'View Portfolio'}
               <ArrowRight className="ml-2 w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -319,7 +343,7 @@ export function Hero({ slides = [], settings: _settings = {} }: HeroProps) {
             <Link
               href={activeSlide.ctaSecondaryHref || '/contact'}
               id="hero-cta-secondary"
-              className="inline-flex items-center justify-center px-7 py-3 border border-gold/40 text-gold font-jost text-[10px] tracking-[0.2em] uppercase hover:bg-gold hover:text-onyx hover:border-gold transition-all duration-300"
+              className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white/70 text-charcoal border border-softBorder font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase font-semibold hover:border-charcoal hover:bg-white transition-all shadow-sm"
             >
               {activeSlide.ctaSecondaryLabel || 'Book Consultation'}
             </Link>

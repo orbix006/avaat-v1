@@ -77,41 +77,35 @@ export function ServiceCard({ service, index = 0, className }: ServiceCardProps)
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 36 }}
+      initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.7, delay: animationDelay, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -6 }}
+      whileHover={{ y: -4 }}
       className={cn(
-        'group relative p-8 md:p-10 bg-warm-black border border-gold/10 hover:border-gold/30 hover:shadow-[0_20px_50px_rgba(201,168,76,0.06)] transition-all duration-500 flex flex-col h-full overflow-hidden',
+        'group relative p-8 md:p-10 rounded-2xl bg-white/75 backdrop-blur-md border border-softBorder hover:border-terracotta/30 hover:shadow-[0_16px_36px_-12px_rgba(22,21,20,0.06)] transition-all duration-400 flex flex-col h-full overflow-hidden',
         className
       )}
     >
-      {/* Corner Bracket Accents (Top-Left & Bottom-Right) for high-end feel */}
-      <div className="absolute top-0 left-0 w-8 h-8 border-t border-l border-gold/0 group-hover:border-gold/30 transition-all duration-500 pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-8 h-8 border-b border-r border-gold/0 group-hover:border-gold/30 transition-all duration-500 pointer-events-none" />
+      {/* Phase Indicator */}
+      <span className="font-mono text-[11px] text-terracotta font-semibold uppercase tracking-[0.2em] mb-4 block">
+        Phase 0{index + 1}
+      </span>
 
-      {/* Luxury gold glow sweep inside card on hover */}
-      <div className="absolute inset-0 bg-gradient-to-br from-gold/[0.03] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
-
-      {/* Icon frame with micro-glow */}
-      <div className="w-12 h-12 border border-gold/25 group-hover:border-gold/50 bg-onyx/50 flex items-center justify-center text-gold transition-colors duration-300 mb-8 flex-shrink-0 relative">
-        <div className="absolute inset-0 bg-gold/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        <span className="relative z-10">
-          {renderServiceIcon(service.iconName, 'iconSvg' in service ? service.iconSvg : undefined)}
-        </span>
+      {/* Icon Frame */}
+      <div className="w-12 h-12 rounded-xl border border-softBorder bg-sand/60 flex items-center justify-center text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-6 flex-shrink-0">
+        {renderServiceIcon(service.iconName, 'iconSvg' in service ? service.iconSvg : undefined)}
       </div>
 
       {/* Service Title */}
-      <h3 className="font-cormorant text-2xl text-ivory group-hover:text-gold transition-colors duration-300 mb-3 font-normal tracking-wide">
+      <h3 className="font-serif text-2xl sm:text-3xl text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-3 font-normal tracking-tight">
         {service.title}
       </h3>
 
       {/* Description */}
-      <p className="font-jost text-sm text-muted leading-relaxed mb-8 flex-grow font-light">
+      <p className="font-jost text-sm sm:text-base text-warmMuted leading-relaxed flex-grow font-normal">
         {displayDescription}
       </p>
-
     </motion.div>
   );
 }

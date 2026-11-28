@@ -2,6 +2,11 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { ProcessContent } from '@/lib/content-types';
+
+interface ProcessProps {
+  content?: ProcessContent;
+}
 
 const STEPS = [
   {
@@ -70,9 +75,10 @@ export function ProcessSkeleton() {
   );
 }
 
-export function Process() {
+export function Process({ content }: ProcessProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const inView = useInView(containerRef, { once: true, margin: '-80px' });
+  const activeSteps = (content?.steps && content.steps.length > 0) ? content.steps : STEPS;
 
   return (
     <section id="process" className="section-pad bg-onyx relative overflow-hidden">
@@ -82,9 +88,9 @@ export function Process() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center mb-24">
           <SectionHeading
-            eyebrow="Our Journey"
-            heading="The Design Process"
-            subheading="A refined, bespoke methodology guiding your architectural project from blank canvas to completed masterpiece."
+            eyebrow={content?.eyebrow || 'Our Journey'}
+            heading={content?.heading || 'The Design Process'}
+            subheading={content?.description || 'A refined, bespoke methodology guiding your architectural project from blank canvas to completed masterpiece.'}
             center
           />
         </div>
@@ -93,7 +99,7 @@ export function Process() {
           {/* ─────────────────── DESKTOP HORIZONTAL TIMELINE ─────────────────── */}
           
           {/* Desktop Background line track */}
-          <div className="hidden lg:block absolute top-[28px] left-[10%] right-[10%] h-px bg-gold/10 z-0 pointer-events-none" />
+          <div className="hidden lg:block absolute top-[28px] left-[10%] right-[10%] h-px bg-softBorder z-0 pointer-events-none" />
           
           {/* Desktop Animated gold progress line indicator */}
           <motion.div
@@ -101,11 +107,11 @@ export function Process() {
             animate={inView ? { scaleX: 1 } : {}}
             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: 'left' }}
-            className="hidden lg:block absolute top-[28px] left-[10%] right-[10%] h-px bg-gradient-to-r from-gold/30 via-gold to-gold/30 z-0 pointer-events-none"
+            className="hidden lg:block absolute top-[28px] left-[10%] right-[10%] h-px bg-gradient-to-r from-terracotta/20 via-terracotta/60 to-terracotta/20 z-0 pointer-events-none"
           />
 
           <div className="hidden lg:grid grid-cols-5 gap-8 relative z-10">
-            {STEPS.map((step, idx) => (
+            {activeSteps.map((step, idx) => (
               <div key={step.number} className="flex flex-col items-center text-center group">
                 
                 {/* Stage node circular number badge */}
@@ -117,7 +123,7 @@ export function Process() {
                     duration: 0.6,
                     ease: [0.34, 1.56, 0.64, 1], // bouncy visual pop
                   }}
-                  className="w-14 h-14 rounded-full border border-gold/30 group-hover:border-gold bg-onyx flex items-center justify-center font-cormorant text-gold text-lg z-10 hover:shadow-[0_0_20px_rgba(201,168,76,0.25)] transition-all duration-500 cursor-default"
+                  className="w-14 h-14 rounded-full border border-softBorder group-hover:border-terracotta bg-white/90 flex items-center justify-center font-serif text-charcoal group-hover:text-terracotta text-xl z-10 shadow-sm transition-all duration-300 cursor-default"
                 >
                   {step.number}
                 </motion.div>
@@ -129,10 +135,10 @@ export function Process() {
                   transition={{ delay: idx * 0.15 + 0.45, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   className="mt-8"
                 >
-                  <h3 className="font-cormorant text-xl text-ivory group-hover:text-gold transition-colors duration-300 mb-3 font-normal tracking-wide">
+                  <h3 className="font-serif text-2xl text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-2 font-normal">
                     {step.title}
                   </h3>
-                  <p className="font-jost text-xs text-muted leading-relaxed font-light px-2">
+                  <p className="font-jost text-sm text-warmMuted leading-relaxed font-normal px-2">
                     {step.description}
                   </p>
                 </motion.div>
@@ -144,7 +150,7 @@ export function Process() {
           {/* ─────────────────── MOBILE VERTICAL TIMELINE ─────────────────── */}
           
           {/* Mobile Background line track */}
-          <div className="lg:hidden absolute left-[27px] top-6 bottom-6 w-px bg-gold/10 z-0 pointer-events-none" />
+          <div className="lg:hidden absolute left-[27px] top-6 bottom-6 w-px bg-softBorder z-0 pointer-events-none" />
           
           {/* Mobile Animated gold progress line indicator */}
           <motion.div
@@ -152,11 +158,11 @@ export function Process() {
             animate={inView ? { scaleY: 1 } : {}}
             transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: 'top' }}
-            className="lg:hidden absolute left-[27px] top-6 bottom-6 w-px bg-gradient-to-b from-gold/30 via-gold to-gold/30 z-0 pointer-events-none"
+            className="lg:hidden absolute left-[27px] top-6 bottom-6 w-px bg-gradient-to-b from-terracotta/20 via-terracotta/60 to-terracotta/20 z-0 pointer-events-none"
           />
 
           <div className="lg:hidden flex flex-col gap-10 relative z-10">
-            {STEPS.map((step, idx) => (
+            {activeSteps.map((step, idx) => (
               <div key={step.number} className="flex gap-6 items-start group">
                 
                 {/* Stage node circular number badge */}
@@ -168,7 +174,7 @@ export function Process() {
                     duration: 0.55,
                     ease: [0.34, 1.56, 0.64, 1],
                   }}
-                  className="w-14 h-14 rounded-full border border-gold/30 group-hover:border-gold bg-onyx flex items-center justify-center font-cormorant text-gold text-lg z-10 flex-shrink-0 hover:shadow-[0_0_15px_rgba(201,168,76,0.2)] transition-all duration-300 cursor-default"
+                  className="w-14 h-14 rounded-full border border-softBorder group-hover:border-terracotta bg-white/90 flex items-center justify-center font-serif text-charcoal group-hover:text-terracotta text-xl z-10 flex-shrink-0 shadow-sm transition-all duration-300 cursor-default"
                 >
                   {step.number}
                 </motion.div>
@@ -180,10 +186,10 @@ export function Process() {
                   transition={{ delay: idx * 0.12 + 0.35, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                   className="pt-2"
                 >
-                  <h3 className="font-cormorant text-2xl text-ivory group-hover:text-gold transition-colors duration-300 mb-2 font-normal tracking-wide">
+                  <h3 className="font-serif text-2xl text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-2 font-normal">
                     {step.title}
                   </h3>
-                  <p className="font-jost text-sm text-muted leading-relaxed font-light max-w-md">
+                  <p className="font-jost text-sm text-warmMuted leading-relaxed font-normal max-w-md">
                     {step.description}
                   </p>
                 </motion.div>
