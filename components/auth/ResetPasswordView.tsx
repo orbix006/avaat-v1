@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useTransition, Suspense } from 'react';
+import React, { useEffect, useRef, useState, useTransition, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
@@ -36,6 +36,24 @@ type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 type RecoveryStatus = 'checking' | 'ready' | 'invalid';
 
+// Module-level deduplication ensures Strict Mode double-mounts never exchange a single-use code/OTP twice.
+let pendingExchangeKey: string | null = null;
+let pendingExchangePromise: Promise<{ error: string | null }> | null = null;
+
+function runSingleExchange(
+  key: string,
+  fn: () => Promise<{ error: { message?: string } | null }>
+): Promise<{ error: string | null }> {
+  if (pendingExchangeKey === key && pendingExchangePromise) {
+    return pendingExchangePromise;
+  }
+  pendingExchangeKey = key;
+  pendingExchangePromise = fn()
+    .then(({ error }) => ({ error: error?.message || null }))
+    .catch((err: any) => ({ error: err?.message || 'Recovery link is invalid or has expired.' }));
+  return pendingExchangePromise;
+}
+
 function ResetPasswordForm() {
   const [status, setStatus] = useState<RecoveryStatus>('checking');
   const [submitted, setSubmitted] = useState(false);
@@ -45,6 +63,7 @@ function ResetPasswordForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const exchangeGuardRef = useRef<string | null>(null);
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
@@ -68,118 +87,129 @@ function ResetPasswordForm() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
+      if (
+        event === 'PASSWORD_RECOVERY' ||
+        ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') &&
+          session)
+      ) {
         setSessionError(null);
         setStatus('ready');
       }
     });
 
     const initializeRecoverySession = async () => {
-      const errorParam = searchParams.get('error');
-      const errorDescription = searchParams.get('error_description');
-      if (errorParam || errorDescription) {
-        if (!active) return;
-        setSessionError(
-          errorDescription || errorParam || 'Your password reset link is invalid or has expired.'
-        );
-        setStatus('invalid');
-        return;
-      }
+      let exchangeErrorMessage: string | null = null;
 
       try {
-        // 1. Wait for Supabase client initialization (auto-handles detectSessionInUrl for ?code= or #access_token=)
+        // 1. Await @supabase/ssr client initialization (detectSessionInUrl) & check if a session is already active
         const {
           data: { session: initialSession },
         } = await supabase.auth.getSession();
+        const {
+          data: { user: initialUser },
+        } = initialSession
+          ? { data: { user: initialSession.user } }
+          : await supabase.auth.getUser();
 
         if (!active) return;
 
-        if (initialSession) {
+        if (initialSession || initialUser) {
           if (
             typeof window !== 'undefined' &&
-            (window.location.search.includes('code=') || window.location.hash.includes('access_token='))
+            (window.location.search.includes('code=') ||
+              window.location.hash.includes('access_token='))
           ) {
             window.history.replaceState({}, '', window.location.pathname);
           }
+          setSessionError(null);
           setStatus('ready');
           return;
         }
 
-        // 2. Fallback: explicitly exchange PKCE ?code= if client had already initialized before navigation
+        // 2. Fallback: exchange PKCE ?code= at most once if automatic URL detection did not run
         const code = searchParams.get('code');
-        if (code) {
-          const { error } = await supabase.auth.exchangeCodeForSession(code);
+        if (code && exchangeGuardRef.current !== `code:${code}`) {
+          exchangeGuardRef.current = `code:${code}`;
+          const { error } = await runSingleExchange(`code:${code}`, () =>
+            supabase.auth.exchangeCodeForSession(code)
+          );
           if (error) {
-            if (!active) return;
-            setSessionError(error.message || 'Recovery link is invalid or has expired.');
-            setStatus('invalid');
-            return;
-          }
-          if (typeof window !== 'undefined') {
-            window.history.replaceState({}, '', window.location.pathname);
+            exchangeErrorMessage = error;
           }
         }
 
-        // 3. Fallback: handle token_hash + type=recovery directly if present
+        // 3. Fallback: verify token_hash + type=recovery at most once if present
         const tokenHash = searchParams.get('token_hash');
         const type = searchParams.get('type');
-        if (tokenHash && type === 'recovery') {
-          const { error } = await supabase.auth.verifyOtp({
-            token_hash: tokenHash,
-            type: 'recovery',
-          });
+        if (!exchangeErrorMessage && tokenHash && type === 'recovery' && exchangeGuardRef.current !== `otp:${tokenHash}`) {
+          exchangeGuardRef.current = `otp:${tokenHash}`;
+          const { error } = await runSingleExchange(`otp:${tokenHash}`, () =>
+            supabase.auth.verifyOtp({
+              token_hash: tokenHash,
+              type: 'recovery',
+            })
+          );
           if (error) {
-            if (!active) return;
-            setSessionError(error.message || 'Recovery link is invalid or has expired.');
-            setStatus('invalid');
-            return;
-          }
-          if (typeof window !== 'undefined') {
-            window.history.replaceState({}, '', window.location.pathname);
+            exchangeErrorMessage = error;
           }
         }
 
-        // 4. Fallback: handle implicit hash tokens (#access_token=...&refresh_token=...&type=recovery)
+        // 4. Fallback: handle implicit hash tokens (#access_token=...&refresh_token=...)
         if (typeof window !== 'undefined' && window.location.hash) {
           const hashParams = new URLSearchParams(window.location.hash.substring(1));
           const hashError = hashParams.get('error_description') || hashParams.get('error');
-          if (hashError) {
-            if (!active) return;
-            setSessionError(hashError);
-            setStatus('invalid');
-            return;
+          if (hashError && !exchangeErrorMessage) {
+            exchangeErrorMessage = hashError;
           }
 
           const accessToken = hashParams.get('access_token');
           const refreshToken = hashParams.get('refresh_token');
-          if (accessToken && refreshToken) {
-            const { error } = await supabase.auth.setSession({
-              access_token: accessToken,
-              refresh_token: refreshToken,
-            });
+          if (accessToken && refreshToken && exchangeGuardRef.current !== `hash:${accessToken}`) {
+            exchangeGuardRef.current = `hash:${accessToken}`;
+            const { error } = await runSingleExchange(`hash:${accessToken}`, () =>
+              supabase.auth.setSession({
+                access_token: accessToken,
+                refresh_token: refreshToken,
+              })
+            );
             if (error) {
-              if (!active) return;
-              setSessionError(error.message || 'Recovery link is invalid or has expired.');
-              setStatus('invalid');
-              return;
+              exchangeErrorMessage = error;
             }
-            window.history.replaceState({}, '', window.location.pathname);
           }
         }
 
-        // 5. Re-verify active session exists after fallback exchanges
+        // 5. Final check via getSession() and getUser() before showing any error
         const {
-          data: { session },
+          data: { session: finalSession },
         } = await supabase.auth.getSession();
+        const {
+          data: { user: finalUser },
+        } = finalSession
+          ? { data: { user: finalSession.user } }
+          : await supabase.auth.getUser();
 
         if (!active) return;
 
-        if (session) {
+        if (finalSession || finalUser) {
+          if (
+            typeof window !== 'undefined' &&
+            (window.location.search.includes('code=') ||
+              window.location.hash.includes('access_token='))
+          ) {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+          setSessionError(null);
           setStatus('ready');
-        } else {
-          setSessionError('No active recovery session was found. Please request a new reset link.');
-          setStatus('invalid');
+          return;
         }
+
+        const errorParam = searchParams.get('error_description') || searchParams.get('error');
+        setSessionError(
+          errorParam ||
+            exchangeErrorMessage ||
+            'No active recovery session was found. Please request a new reset link.'
+        );
+        setStatus('invalid');
       } catch (err: any) {
         if (!active) return;
         setSessionError(err?.message || 'Unable to verify your recovery session.');
