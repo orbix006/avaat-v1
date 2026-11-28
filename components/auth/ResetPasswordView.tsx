@@ -87,7 +87,25 @@ function ResetPasswordForm() {
       }
 
       try {
-        // 1. Handle PKCE code directly on /reset-password if callback was bypassed
+        // 1. Wait for Supabase client initialization (auto-handles detectSessionInUrl for ?code= or #access_token=)
+        const {
+          data: { session: initialSession },
+        } = await supabase.auth.getSession();
+
+        if (!active) return;
+
+        if (initialSession) {
+          if (
+            typeof window !== 'undefined' &&
+            (window.location.search.includes('code=') || window.location.hash.includes('access_token='))
+          ) {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+          setStatus('ready');
+          return;
+        }
+
+        // 2. Fallback: explicitly exchange PKCE ?code= if client had already initialized before navigation
         const code = searchParams.get('code');
         if (code) {
           const { error } = await supabase.auth.exchangeCodeForSession(code);
@@ -102,7 +120,7 @@ function ResetPasswordForm() {
           }
         }
 
-        // 2. Handle token_hash + type=recovery directly if present
+        // 3. Fallback: handle token_hash + type=recovery directly if present
         const tokenHash = searchParams.get('token_hash');
         const type = searchParams.get('type');
         if (tokenHash && type === 'recovery') {
@@ -121,7 +139,7 @@ function ResetPasswordForm() {
           }
         }
 
-        // 3. Handle implicit hash tokens (#access_token=...&refresh_token=...&type=recovery)
+        // 4. Fallback: handle implicit hash tokens (#access_token=...&refresh_token=...&type=recovery)
         if (typeof window !== 'undefined' && window.location.hash) {
           const hashParams = new URLSearchParams(window.location.hash.substring(1));
           const hashError = hashParams.get('error_description') || hashParams.get('error');
@@ -149,7 +167,7 @@ function ResetPasswordForm() {
           }
         }
 
-        // 4. Verify active session exists (set by /auth/callback or steps above)
+        // 5. Re-verify active session exists after fallback exchanges
         const {
           data: { session },
         } = await supabase.auth.getSession();
