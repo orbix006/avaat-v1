@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Loader2, ArrowLeft, CheckCircle2, ShieldAlert } from 'lucide-react';
-import { supabase } from '@/lib/supabase/client';
+import { createImplicitRecoveryClient } from '@/lib/supabase/client';
 import { AuthShowcase } from '@/components/auth/AuthShowcase';
 
 const forgotPasswordSchema = z.object({
@@ -39,7 +39,8 @@ export default function ForgotPasswordPage() {
     startTransition(async () => {
       try {
         const redirectTo = `${window.location.origin}/reset-password`;
-        const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
+        const recoveryClient = createImplicitRecoveryClient();
+        const { error } = await recoveryClient.auth.resetPasswordForEmail(data.email, {
           redirectTo,
         });
         if (error) {
