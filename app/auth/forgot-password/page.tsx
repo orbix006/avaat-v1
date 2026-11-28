@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Mail, Loader2, ArrowLeft, CheckCircle2, ShieldAlert } from 'lucide-react';
-import { resetPasswordForEmailAction } from '@/lib/auth';
+import { supabase } from '@/lib/supabase/client';
 import { AuthShowcase } from '@/components/auth/AuthShowcase';
 
 const forgotPasswordSchema = z.object({
@@ -38,11 +38,12 @@ export default function ForgotPasswordPage() {
 
     startTransition(async () => {
       try {
-        const origin = window.location.origin;
-        const redirectTo = `${origin}/auth/reset-password`;
-        const res = await resetPasswordForEmailAction(data.email, redirectTo);
-        if (res?.error) {
-          setSubmitError(res.error);
+        const redirectTo = `${window.location.origin}/auth/callback?next=/reset-password`;
+        const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
+          redirectTo,
+        });
+        if (error) {
+          setSubmitError(error.message);
         } else {
           setSubmitted(true);
         }

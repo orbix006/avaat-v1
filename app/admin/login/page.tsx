@@ -2,6 +2,7 @@
 
 import React, { Suspense, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -127,7 +128,15 @@ function LoginForm() {
 
           {/* Password Input */}
           <div className="space-y-2">
-            <label className="text-[10px] text-muted uppercase tracking-wider font-semibold">Password</label>
+            <div className="flex justify-between items-center">
+              <label className="text-[10px] text-muted uppercase tracking-wider font-semibold">Password</label>
+              <Link
+                href="/auth/forgot-password"
+                className="text-[10px] text-gold hover:text-gold/80 font-semibold transition-colors uppercase tracking-wider"
+              >
+                Forgot Password?
+              </Link>
+            </div>
             <div className="relative group">
               <Lock className="w-4.5 h-4.5 text-muted absolute left-3 top-1/2 -translate-y-1/2 group-focus-within:text-gold transition-colors" />
               <input
