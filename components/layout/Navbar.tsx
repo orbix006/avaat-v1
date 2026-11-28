@@ -93,9 +93,10 @@ export function Navbar({ content }: NavbarProps = {}) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close mobile menu on route change
+  // Close mobile menu on route change and reset body scroll
   useEffect(() => {
     setMenuOpen(false);
+    document.body.style.overflow = '';
   }, [pathname]);
 
   // Lock body scroll when mobile menu is open
@@ -204,19 +205,18 @@ export function Navbar({ content }: NavbarProps = {}) {
               </Link>
             </div>
 
-            {/* Hamburger Trigger */}
-            <button
-              id="mobile-menu-toggle"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-              className="md:hidden relative z-50 text-ivory hover:text-gold transition-colors p-2 -mr-2"
-            >
-              {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-            {/* Mobile Theme Toggle */}
-            <div className="md:hidden ml-2">
+            {/* Mobile Right Action Group: Theme Toggle + Hamburger/Close Trigger */}
+            <div className="flex items-center gap-2 md:hidden relative z-50">
               <ThemeToggle />
+              <button
+                id="mobile-menu-toggle"
+                onClick={() => setMenuOpen((o) => !o)}
+                aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={menuOpen}
+                className="text-ivory dark:text-neutral-100 hover:text-gold transition-colors p-2 -mr-2"
+              >
+                {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
             </div>
           </nav>
         </div>
@@ -230,15 +230,10 @@ export function Navbar({ content }: NavbarProps = {}) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4, ease: 'easeInOut' }}
-            className="fixed inset-0 z-40 bg-onyx/98 backdrop-blur-2xl flex flex-col items-center justify-center"
+            className="fixed inset-0 z-40 bg-[#F7F5F0] dark:bg-neutral-950 flex flex-col items-center justify-center"
           >
             {/* Top gold line accent */}
             <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent opacity-30" />
-
-            {/* Mobile Drawer Theme Toggle at top left */}
-            <div className="absolute top-6 left-6 z-50">
-              <ThemeToggle />
-            </div>
 
             {/* Decorative layout elements */}
             <div className="absolute top-0 left-[10%] w-px h-1/4 bg-gradient-to-b from-transparent to-gold/10" />
@@ -266,7 +261,7 @@ export function Navbar({ content }: NavbarProps = {}) {
                             setMenuOpen(false);
                             link.onClick?.();
                           }}
-                          className="font-cormorant text-4xl sm:text-5xl tracking-wide text-ivory hover:text-gold transition-colors duration-300 block py-1 w-full text-center"
+                          className="font-cormorant text-4xl sm:text-5xl tracking-wide text-ivory dark:text-neutral-100 hover:text-gold transition-colors duration-300 block py-1 w-full text-center"
                         >
                           {link.label}
                         </button>
@@ -276,7 +271,7 @@ export function Navbar({ content }: NavbarProps = {}) {
                           onClick={() => setMenuOpen(false)}
                           className={cn(
                             'font-cormorant text-4xl sm:text-5xl tracking-wide transition-colors duration-300 block py-1',
-                            isActive ? 'text-gold italic font-medium' : 'text-ivory hover:text-gold'
+                            isActive ? 'text-gold italic font-medium' : 'text-ivory dark:text-neutral-100 hover:text-gold'
                           )}
                         >
                           {link.label}
