@@ -49,6 +49,23 @@ interface PendingSignupDetails {
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
 
+function extractAuthErrorMessage(err: unknown, fallback: string): string {
+  if (typeof err === 'string') {
+    const trimmed = err.trim();
+    if (trimmed && trimmed !== '{}') return trimmed;
+  }
+  if (err && typeof err === 'object') {
+    const record = err as { message?: unknown; error_description?: unknown; msg?: unknown };
+    for (const candidate of [record.message, record.error_description, record.msg]) {
+      if (typeof candidate === 'string') {
+        const trimmed = candidate.trim();
+        if (trimmed && trimmed !== '{}') return trimmed;
+      }
+    }
+  }
+  return fallback;
+}
+
 export default function SignupPage() {
   const [step, setStep] = useState<SignupStep>('details');
   const [pendingDetails, setPendingDetails] = useState<PendingSignupDetails | null>(null);
@@ -99,31 +116,21 @@ export default function SignupPage() {
 
     startTransition(async () => {
       try {
-        // Optional guard using public.check_email_exists RPC if deployed
-        try {
-          const { data: emailExists } = await (supabase as any).rpc('check_email_exists', {
-            email_to_check: normalizedEmail,
-          });
-          if (emailExists === true) {
-            const msg = 'An account with this email already exists. Please log in instead.';
-            setSubmitError(msg);
-            toast(msg, 'error');
-            return;
-          }
-        } catch {
-          // Continue with signInWithOtp if RPC is unavailable
-        }
-
         const { error } = await supabase.auth.signInWithOtp({
           email: normalizedEmail,
           options: {
             shouldCreateUser: true,
+            data: { full_name: trimmedName },
           },
         });
 
         if (error) {
-          setSubmitError(error.message);
-          toast(error.message, 'error');
+          const errMsg = extractAuthErrorMessage(
+            error,
+            'Failed to send verification code. Please try again.'
+          );
+          setSubmitError(errMsg);
+          toast(errMsg, 'error');
           return;
         }
 
@@ -136,8 +143,11 @@ export default function SignupPage() {
         setCooldown(RESEND_COOLDOWN_SECONDS);
         setStep('otp');
         toast(`6-digit verification code sent to ${normalizedEmail}`, 'success');
-      } catch (err: any) {
-        const errMsg = err?.message || 'Unable to send verification code.';
+      } catch (err: unknown) {
+        const errMsg = extractAuthErrorMessage(
+          err,
+          'Failed to send verification code. Please try again.'
+        );
         setSubmitError(errMsg);
         toast(errMsg, 'error');
       }
@@ -204,7 +214,10 @@ export default function SignupPage() {
       });
 
       if (verifyError) {
-        const msg = verifyError.message || 'Invalid or expired verification code.';
+        const msg = extractAuthErrorMessage(
+          verifyError,
+          'Invalid or expired verification code. Please try again.'
+        );
         setOtpError(msg);
         toast(msg, 'error');
         return;
@@ -218,7 +231,10 @@ export default function SignupPage() {
       });
 
       if (updateError) {
-        const msg = updateError.message || 'Verified email, but failed to save password.';
+        const msg = extractAuthErrorMessage(
+          updateError,
+          'Verified email, but failed to save password. Please try again.'
+        );
         setOtpError(msg);
         toast(msg, 'error');
         return;
@@ -252,8 +268,8 @@ export default function SignupPage() {
       toast('Email verified and account activated!', 'success');
       router.push('/');
       router.refresh();
-    } catch (err: any) {
-      const msg = err?.message || 'Verification failed. Please try again.';
+    } catch (err: unknown) {
+      const msg = extractAuthErrorMessage(err, 'Verification failed. Please try again.');
       setOtpError(msg);
       toast(msg, 'error');
     } finally {
@@ -272,19 +288,27 @@ export default function SignupPage() {
         email: pendingDetails.email,
         options: {
           shouldCreateUser: true,
+          data: { full_name: pendingDetails.fullName },
         },
       });
 
       if (error) {
-        setOtpError(error.message);
-        toast(error.message, 'error');
+        const errMsg = extractAuthErrorMessage(
+          error,
+          'Failed to send verification code. Please try again.'
+        );
+        setOtpError(errMsg);
+        toast(errMsg, 'error');
         return;
       }
 
       setCooldown(RESEND_COOLDOWN_SECONDS);
       toast(`New 6-digit code sent to ${pendingDetails.email}`, 'success');
-    } catch (err: any) {
-      const msg = err?.message || 'Unable to resend code.';
+    } catch (err: unknown) {
+      const msg = extractAuthErrorMessage(
+        err,
+        'Failed to send verification code. Please try again.'
+      );
       setOtpError(msg);
       toast(msg, 'error');
     } finally {
