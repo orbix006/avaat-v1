@@ -39,15 +39,19 @@ const signupSchema = z
 
 type SignupInput = z.infer<typeof signupSchema>;
 type SignupStep = 'details' | 'otp' | 'verified';
-type OtpChannelType = 'signup' | 'email';
+
+interface PendingSignupDetails {
+  fullName: string;
+  email: string;
+  password: string;
+}
 
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function SignupPage() {
   const [step, setStep] = useState<SignupStep>('details');
-  const [otpType, setOtpType] = useState<OtpChannelType>('signup');
-  const [pendingUser, setPendingUser] = useState<{ fullName: string; email: string } | null>(null);
+  const [pendingDetails, setPendingDetails] = useState<PendingSignupDetails | null>(null);
   const [otpDigits, setOtpDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [cooldown, setCooldown] = useState<number>(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -84,6 +88,7 @@ export default function SignupPage() {
     return () => clearInterval(timer);
   }, [cooldown]);
 
+  // Step 1: Validate details & send OTP without creating an account in Supabase yet
   const onSubmitDetails = async (data: SignupInput) => {
     setSubmitError(null);
     setOtpError(null);
@@ -94,74 +99,32 @@ export default function SignupPage() {
 
     startTransition(async () => {
       try {
-        // Guard against re-registering an existing verified account
-        const { data: emailExists } = await (supabase as any).rpc('check_email_exists', {
-          email_to_check: normalizedEmail,
+        const res = await fetch('/api/auth/send-signup-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: normalizedEmail }),
         });
 
-        if (emailExists === true) {
-          const msg = 'An account with this email already exists. Please log in instead.';
-          setSubmitError(msg);
-          toast(msg, 'error');
+        const payload = await res.json();
+
+        if (!res.ok || !payload.success) {
+          const errMsg = payload.error || 'Unable to send verification code.';
+          setSubmitError(errMsg);
+          toast(errMsg, 'error');
           return;
         }
 
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+        setPendingDetails({
+          fullName: trimmedName,
           email: normalizedEmail,
           password: data.password,
-          options: {
-            data: {
-              full_name: trimmedName,
-            },
-          },
         });
-
-        if (signUpError) {
-          setSubmitError(signUpError.message);
-          toast(signUpError.message, 'error');
-          return;
-        }
-
-        // Supabase returns empty identities if the email is already registered with obfuscation enabled
-        if (
-          signUpData.user &&
-          Array.isArray(signUpData.user.identities) &&
-          signUpData.user.identities.length === 0
-        ) {
-          const msg = 'An account with this email already exists. Please log in instead.';
-          setSubmitError(msg);
-          toast(msg, 'error');
-          return;
-        }
-
-        if (signUpData.session) {
-          // If Confirm Email is disabled in Supabase Auth settings, revoke immediate session
-          // and explicitly issue an Email OTP challenge so verification is always enforced.
-          await supabase.auth.signOut({ scope: 'local' });
-          const { error: otpSendError } = await supabase.auth.signInWithOtp({
-            email: normalizedEmail,
-            options: {
-              shouldCreateUser: false,
-            },
-          });
-
-          if (otpSendError) {
-            setSubmitError(otpSendError.message);
-            toast(otpSendError.message, 'error');
-            return;
-          }
-          setOtpType('email');
-        } else {
-          setOtpType('signup');
-        }
-
-        setPendingUser({ fullName: trimmedName, email: normalizedEmail });
         setOtpDigits(Array(OTP_LENGTH).fill(''));
         setCooldown(RESEND_COOLDOWN_SECONDS);
         setStep('otp');
         toast(`Verification code sent to ${normalizedEmail}`, 'success');
       } catch (err: any) {
-        const errMsg = err?.message || 'Unable to initiate signup verification.';
+        const errMsg = err?.message || 'Unable to connect to verification service.';
         setSubmitError(errMsg);
         toast(errMsg, 'error');
       }
@@ -179,7 +142,6 @@ export default function SignupPage() {
       return;
     }
 
-    // Handle pasting full or partial code into any box
     if (cleaned.length > 1) {
       const updated = [...otpDigits];
       for (let i = 0; i < OTP_LENGTH; i++) {
@@ -206,49 +168,65 @@ export default function SignupPage() {
     }
   };
 
+  // Step 2: Verify 6-digit OTP -> create confirmed Supabase user & profile -> sign in -> redirect
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pendingUser) return;
+    if (!pendingDetails) return;
 
-    const token = otpDigits.join('');
-    if (token.length !== OTP_LENGTH) {
+    const otp = otpDigits.join('');
+    if (otp.length !== OTP_LENGTH) {
       setOtpError('Please enter the complete 6-digit verification code.');
       return;
     }
 
     setOtpError(null);
     setIsVerifying(true);
-    toast('Verifying 6-digit code...', 'loading');
+    toast('Verifying code and creating account...', 'loading');
 
     try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        email: pendingUser.email,
-        token,
-        type: otpType,
+      const res = await fetch('/api/auth/verify-signup-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: pendingDetails.email,
+          otp,
+          password: pendingDetails.password,
+          fullName: pendingDetails.fullName,
+        }),
       });
 
-      if (error) {
-        setOtpError(error.message || 'Invalid or expired verification code.');
-        toast(error.message || 'Invalid or expired verification code.', 'error');
+      const payload = await res.json();
+
+      if (!res.ok || !payload.success) {
+        const msg = payload.error || 'Invalid or expired verification code.';
+        setOtpError(msg);
+        toast(msg, 'error');
         return;
       }
 
-      const verifiedUser = data.user;
-      if (verifiedUser) {
-        // Finalize profile once email OTP has been verified
-        await (supabase.from('profiles' as any) as any).upsert(
-          {
-            id: verifiedUser.id,
-            full_name: pendingUser.fullName,
-            email: pendingUser.email,
-            updated_at: new Date().toISOString(),
-          },
-          { onConflict: 'id' }
-        );
+      // Sign the newly created & verified user into their browser session
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: pendingDetails.email,
+        password: pendingDetails.password,
+      });
+
+      // Clear sensitive password from memory
+      setPendingDetails({
+        fullName: pendingDetails.fullName,
+        email: pendingDetails.email,
+        password: '',
+      });
+
+      if (signInError) {
+        toast('Account verified! Please log in with your credentials.', 'success');
+        router.push('/auth/login');
+        return;
       }
 
       setStep('verified');
-      toast('Email verified and account activated!', 'success');
+      toast('Email verified and account created!', 'success');
+      router.push('/');
+      router.refresh();
     } catch (err: any) {
       const msg = err?.message || 'Verification failed. Please try again.';
       setOtpError(msg);
@@ -259,36 +237,29 @@ export default function SignupPage() {
   };
 
   const handleResendOtp = async () => {
-    if (!pendingUser || cooldown > 0 || isResending) return;
+    if (!pendingDetails || cooldown > 0 || isResending) return;
 
     setOtpError(null);
     setIsResending(true);
 
     try {
-      let resendError: { message: string } | null = null;
+      const res = await fetch('/api/auth/send-signup-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: pendingDetails.email }),
+      });
 
-      if (otpType === 'signup') {
-        const { error } = await supabase.auth.resend({
-          type: 'signup',
-          email: pendingUser.email,
-        });
-        resendError = error;
-      } else {
-        const { error } = await supabase.auth.signInWithOtp({
-          email: pendingUser.email,
-          options: { shouldCreateUser: false },
-        });
-        resendError = error;
-      }
+      const payload = await res.json();
 
-      if (resendError) {
-        setOtpError(resendError.message);
-        toast(resendError.message, 'error');
+      if (!res.ok || !payload.success) {
+        const msg = payload.error || 'Unable to resend verification code.';
+        setOtpError(msg);
+        toast(msg, 'error');
         return;
       }
 
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      toast(`New 6-digit code sent to ${pendingUser.email}`, 'success');
+      toast(`New 6-digit code sent to ${pendingDetails.email}`, 'success');
     } catch (err: any) {
       const msg = err?.message || 'Unable to resend code.';
       setOtpError(msg);
@@ -330,7 +301,7 @@ export default function SignupPage() {
                   Create Account
                 </h2>
                 <p className="text-xs text-muted/80 dark:text-[#F5EFE6]/60 mt-1.5 font-jost">
-                  Join Avaat Design. We&apos;ll verify your email with a 6-digit code.
+                  Verify your email with a 6-digit OTP before activating your account.
                 </p>
               </div>
 
@@ -383,7 +354,7 @@ export default function SignupPage() {
                     <input
                       id="email"
                       type="email"
-                      placeholder="name@company.com"
+                      placeholder="name@gmail.com"
                       disabled={isPending}
                       {...register('email')}
                       className={`bg-[#FAF8F5] dark:bg-[#1E1E20] border text-sm text-[#141417] dark:text-[#F5EFE6] rounded-xl pl-11 pr-4 py-3.5 w-full focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/20 focus:border-[#D4AF37] transition-all duration-300 placeholder:text-muted/30 ${
@@ -485,7 +456,7 @@ export default function SignupPage() {
                       </>
                     ) : (
                       <>
-                        <span>Continue &amp; Verify Email</span>
+                        <span>Send Verification Code</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
@@ -505,7 +476,7 @@ export default function SignupPage() {
             </div>
           )}
 
-          {step === 'otp' && pendingUser && (
+          {step === 'otp' && pendingDetails && (
             <div className="py-2">
               <div className="text-center pb-6 border-b border-[#F0EFEA] dark:border-[#262626] mb-7">
                 <div className="w-14 h-14 mx-auto bg-[#D4AF37]/10 text-[#D4AF37] border border-[#D4AF37]/25 rounded-2xl flex items-center justify-center mb-4">
@@ -517,7 +488,7 @@ export default function SignupPage() {
                 <p className="text-xs text-muted/80 dark:text-[#F5EFE6]/65 mt-2 font-jost leading-relaxed">
                   Enter the 6-digit verification code sent to{' '}
                   <span className="font-semibold text-[#141417] dark:text-[#F5EFE6]">
-                    {pendingUser.email}
+                    {pendingDetails.email}
                   </span>
                 </p>
               </div>
@@ -564,11 +535,11 @@ export default function SignupPage() {
                   {isVerifying ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Verifying Code...</span>
+                      <span>Verifying &amp; Creating Account...</span>
                     </>
                   ) : (
                     <>
-                      <span>Verify &amp; Activate Account</span>
+                      <span>Verify &amp; Create Account</span>
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
@@ -611,13 +582,13 @@ export default function SignupPage() {
               </div>
 
               <h3 className="font-cormorant text-2xl font-bold text-[#141417] dark:text-[#F5EFE6] mb-3">
-                Account Verified &amp; Activated
+                Account Verified &amp; Created
               </h3>
               <p className="text-sm text-muted/80 dark:text-[#F5EFE6]/60 leading-relaxed max-w-xs mb-8">
-                Your email address has been verified and your AVAAT Design profile is now active.
+                Your email address has been verified and your AVAAT Design account is active. Redirecting...
               </p>
 
-              <div className="w-full space-y-3">
+              <div className="w-full">
                 <button
                   type="button"
                   onClick={() => {
@@ -626,15 +597,9 @@ export default function SignupPage() {
                   }}
                   className="w-full bg-[#141417] dark:bg-[#D4AF37] hover:bg-[#D4AF37] dark:hover:bg-[#E6C26E] text-white dark:text-black font-jost py-4 rounded-xl flex justify-center items-center gap-2 shadow-lg transition-all duration-300 font-semibold tracking-wider uppercase text-xs"
                 >
-                  <span>Explore AVAAT Designs</span>
+                  <span>Continue to AVAAT Designs</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-                <Link
-                  href="/auth/login"
-                  className="w-full inline-flex justify-center items-center py-2 text-xs font-semibold text-muted/80 hover:text-[#D4AF37] transition-colors uppercase tracking-wider"
-                >
-                  Go to Login
-                </Link>
               </div>
             </div>
           )}
