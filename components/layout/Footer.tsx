@@ -127,16 +127,7 @@ export function Footer({ content }: FooterProps = {}) {
             </Link>
           </div>
           <p className="font-mono text-[11px] text-warmMuted/80 dark:text-neutral-400 tracking-wide">
-            Made by{' '}
-            <a
-              href="https://github.com/orbix006"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-charcoal/80 dark:text-neutral-300 hover:text-terracotta dark:hover:text-gold underline-offset-4 hover:underline transition-colors duration-300"
-            >
-              orbix
-            </a>{' '}
-            💜
+            Made by orbix 💜
           </p>
         </div>
       </div>
