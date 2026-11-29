@@ -28,6 +28,17 @@ import {
   publishCMSContent,
   resetCMSSection
 } from '@/lib/actions/content';
+import {
+  DEFAULT_LEGAL_PAGES,
+  LegalPageData,
+  LegalPageSlug,
+  parseLegalContent
+} from '@/lib/legal-types';
+import {
+  fetchLegalPagesAdmin,
+  saveLegalPage,
+  resetLegalPage
+} from '@/lib/actions/legal';
 
 type SectionTab =
   | 'hero'
@@ -38,7 +49,8 @@ type SectionTab =
   | 'contact'
   | 'nav'
   | 'footer'
-  | 'seo';
+  | 'seo'
+  | 'legal';
 
 const SECTION_TABS: { id: SectionTab; label: string; icon: string }[] = [
   { id: 'hero', label: 'Homepage Hero', icon: '🏛️' },
@@ -50,11 +62,14 @@ const SECTION_TABS: { id: SectionTab; label: string; icon: string }[] = [
   { id: 'nav', label: 'Header & Navigation', icon: '🧭' },
   { id: 'footer', label: 'Footer & Socials', icon: '📜' },
   { id: 'seo', label: 'SEO & Meta Tags', icon: '🔍' },
+  { id: 'legal', label: 'Legal Pages', icon: '⚖️' },
 ];
 
 export default function WebsiteContentCMSPage() {
   const [content, setContent] = useState<WebsiteContent>(DEFAULT_WEBSITE_CONTENT);
   const [publishedContent, setPublishedContent] = useState<WebsiteContent>(DEFAULT_WEBSITE_CONTENT);
+  const [legalPages, setLegalPages] = useState<Record<LegalPageSlug, LegalPageData>>(DEFAULT_LEGAL_PAGES);
+  const [activeLegalSlug, setActiveLegalSlug] = useState<LegalPageSlug>('terms-and-conditions');
   const [activeTab, setActiveTab] = useState<SectionTab>('hero');
   const [loading, setLoading] = useState<boolean>(true);
   const [isPending, startTransition] = useTransition();
@@ -80,17 +95,30 @@ export default function WebsiteContentCMSPage() {
   // Load CMS content on mount
   const loadContent = async () => {
     setLoading(true);
-    const res = await fetchCMSContent();
+    const [res, legalRes] = await Promise.all([
+      fetchCMSContent(),
+      fetchLegalPagesAdmin(),
+    ]);
     if (res.error) {
       showNotification('error', res.error);
     } else {
       setContent(res.draft);
       setPublishedContent(res.published);
     }
+    if (legalRes.pages) {
+      setLegalPages(legalRes.pages);
+    }
     setLoading(false);
   };
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab') as SectionTab | null;
+      if (tabParam && SECTION_TABS.some((t) => t.id === tabParam)) {
+        setActiveTab(tabParam);
+      }
+    }
     loadContent();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -179,6 +207,22 @@ export default function WebsiteContentCMSPage() {
 
   // Reset active section to defaults
   const handleResetSection = () => {
+    if (activeTab === 'legal') {
+      const currentLegal = legalPages[activeLegalSlug];
+      if (confirm(`Reset "${currentLegal.title}" back to studio default legal text?`)) {
+        startTransition(async () => {
+          const res = await resetLegalPage(activeLegalSlug);
+          if (res.success && res.page) {
+            setLegalPages((prev) => ({ ...prev, [activeLegalSlug]: res.page! }));
+            showNotification('success', `${res.page.title} reset to studio default.`);
+          } else {
+            showNotification('error', res.error || 'Failed to reset legal page.');
+          }
+        });
+      }
+      return;
+    }
+
     if (confirm(`Reset the "${SECTION_TABS.find((t) => t.id === activeTab)?.label}" section back to studio default text?`)) {
       startTransition(async () => {
         const res = await resetCMSSection(activeTab);
@@ -190,6 +234,23 @@ export default function WebsiteContentCMSPage() {
         }
       });
     }
+  };
+
+  const handleSaveLegalPage = () => {
+    const activeLegal = legalPages[activeLegalSlug];
+    startTransition(async () => {
+      const res = await saveLegalPage(activeLegalSlug, {
+        title: activeLegal.title,
+        subtitle: activeLegal.subtitle,
+        content: activeLegal.content,
+      });
+      if (res.success && res.page) {
+        setLegalPages((prev) => ({ ...prev, [activeLegalSlug]: res.page! }));
+        showNotification('success', `${res.page.title} saved and published to Supabase!`);
+      } else {
+        showNotification('error', res.error || 'Failed to save legal page.');
+      }
+    });
   };
 
   return (
@@ -1314,6 +1375,135 @@ export default function WebsiteContentCMSPage() {
                 </div>
               </div>
             )}
+
+            {/* ========================================================== */}
+            {/* 10. LEGAL PAGES (TERMS & CONDITIONS / PRIVACY POLICY)      */}
+            {/* ========================================================== */}
+            {activeTab === 'legal' && (
+              <div className="space-y-6 animate-in fade-in duration-300">
+                <div className="border-b border-[#EAE4DC] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-cormorant text-2xl font-bold text-[#161514]">
+                      Legal Pages (Terms &amp; Conditions / Privacy Policy)
+                    </h2>
+                    <p className="text-xs font-mono text-[#161514]/60 mt-1">
+                      Edit, preview, and publish live legal documents stored in Supabase.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={`/${activeLegalSlug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#EAE4DC] bg-white text-xs font-mono uppercase tracking-wider text-[#161514] hover:border-[#161514] transition-all"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 text-[#B65E3E]" />
+                      <span>View Live</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleSaveLegalPage}
+                      disabled={isPending}
+                      className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#161514] hover:bg-[#B65E3E] text-[#FAF8F5] text-xs font-mono uppercase tracking-wider transition-all shadow-sm disabled:opacity-50"
+                    >
+                      {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                      <span>Save Legal Page</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Sub-switcher between Terms & Conditions and Privacy Policy */}
+                <div className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      { slug: 'terms-and-conditions', label: 'Terms & Conditions' },
+                      { slug: 'privacy-policy', label: 'Privacy Policy' },
+                    ] as { slug: LegalPageSlug; label: string }[]
+                  ).map((doc) => {
+                    const isSelected = activeLegalSlug === doc.slug;
+                    return (
+                      <button
+                        key={doc.slug}
+                        type="button"
+                        onClick={() => setActiveLegalSlug(doc.slug)}
+                        className={`px-4 py-2 rounded-xl text-xs font-mono uppercase tracking-wider transition-all border ${
+                          isSelected
+                            ? 'bg-[#161514] text-[#FAF8F5] border-[#161514]'
+                            : 'bg-white text-[#161514]/70 border-[#EAE4DC] hover:border-[#161514]/40'
+                        }`}
+                      >
+                        {doc.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="space-y-5">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-mono uppercase tracking-wider text-[#161514] font-semibold">
+                      Document Title *
+                    </label>
+                    <input
+                      type="text"
+                      value={legalPages[activeLegalSlug].title}
+                      onChange={(e) =>
+                        setLegalPages((prev) => ({
+                          ...prev,
+                          [activeLegalSlug]: {
+                            ...prev[activeLegalSlug],
+                            title: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full bg-white border border-[#EAE4DC] rounded-xl px-4 py-2.5 text-sm text-[#161514] focus:outline-none focus:border-[#161514]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-mono uppercase tracking-wider text-[#161514] font-semibold">
+                      Subtitle / Summary
+                    </label>
+                    <input
+                      type="text"
+                      value={legalPages[activeLegalSlug].subtitle}
+                      onChange={(e) =>
+                        setLegalPages((prev) => ({
+                          ...prev,
+                          [activeLegalSlug]: {
+                            ...prev[activeLegalSlug],
+                            subtitle: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full bg-white border border-[#EAE4DC] rounded-xl px-4 py-2.5 text-sm text-[#161514] focus:outline-none focus:border-[#161514]"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-mono uppercase tracking-wider text-[#161514] font-semibold">
+                      Document Content *
+                    </label>
+                    <textarea
+                      rows={16}
+                      value={legalPages[activeLegalSlug].content}
+                      onChange={(e) =>
+                        setLegalPages((prev) => ({
+                          ...prev,
+                          [activeLegalSlug]: {
+                            ...prev[activeLegalSlug],
+                            content: e.target.value,
+                          },
+                        }))
+                      }
+                      className="w-full bg-white border border-[#EAE4DC] rounded-xl px-4 py-3 text-xs font-mono leading-relaxed text-[#161514] focus:outline-none focus:border-[#161514]"
+                    />
+                    <p className="text-[11px] font-mono text-[#161514]/50">
+                      Formatting supported: <code>## Section Heading</code>, <code>### Subheading</code>, <code>- Bullet item</code>, and blank lines between paragraphs.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -1569,6 +1759,57 @@ export default function WebsiteContentCMSPage() {
                     </div>
                   </div>
                 )}
+
+                {/* Legal Page Preview */}
+                {activeTab === 'legal' && (
+                  <div className="p-8 md:p-14 space-y-6">
+                    <div className="pb-6 border-b border-[#EAE4DC]">
+                      <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-[#B65E3E] font-semibold block mb-2">
+                        AVAAT Designs • /{activeLegalSlug}
+                      </span>
+                      <h2 className="font-cormorant text-3xl md:text-4xl font-bold text-[#161514]">
+                        {legalPages[activeLegalSlug].title}
+                      </h2>
+                      {legalPages[activeLegalSlug].subtitle && (
+                        <p className="text-sm text-[#161514]/70 mt-2">
+                          {legalPages[activeLegalSlug].subtitle}
+                        </p>
+                      )}
+                    </div>
+                    <div className="space-y-4">
+                      {parseLegalContent(legalPages[activeLegalSlug].content).map((block, idx) => {
+                        if (block.type === 'h2') {
+                          return (
+                            <h3 key={idx} className="font-cormorant text-2xl font-bold text-[#161514] pt-2">
+                              {block.text}
+                            </h3>
+                          );
+                        }
+                        if (block.type === 'h3') {
+                          return (
+                            <h4 key={idx} className="font-cormorant text-lg font-semibold text-[#161514]">
+                              {block.text}
+                            </h4>
+                          );
+                        }
+                        if (block.type === 'ul') {
+                          return (
+                            <ul key={idx} className="list-disc pl-5 space-y-1.5 text-sm text-[#161514]/75">
+                              {block.items.map((item, i) => (
+                                <li key={i}>{item}</li>
+                              ))}
+                            </ul>
+                          );
+                        }
+                        return (
+                          <p key={idx} className="text-sm text-[#161514]/75 leading-relaxed">
+                            {block.text}
+                          </p>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1583,11 +1824,15 @@ export default function WebsiteContentCMSPage() {
               <button
                 onClick={() => {
                   setPreviewOpen(false);
-                  handlePublishLive();
+                  if (activeTab === 'legal') {
+                    handleSaveLegalPage();
+                  } else {
+                    handlePublishLive();
+                  }
                 }}
                 className="px-6 py-2 rounded-full bg-[#161514] text-[#FAF8F5] text-xs font-mono uppercase hover:bg-[#B65E3E]"
               >
-                Publish Live Now
+                {activeTab === 'legal' ? 'Save Legal Page' : 'Publish Live Now'}
               </button>
             </div>
           </div>

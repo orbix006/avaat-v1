@@ -120,7 +120,7 @@ export function Navbar({ content }: NavbarProps = {}) {
         className={cn(
           'fixed top-0 inset-x-0 z-50 transition-all duration-500',
           scrolled
-            ? 'bg-sand/90 backdrop-blur-md border-b border-softBorder py-3.5 shadow-sm'
+            ? 'bg-sand/90 dark:bg-neutral-950/90 backdrop-blur-md border-b border-softBorder dark:border-white/10 py-3.5 shadow-sm'
             : 'bg-transparent py-5'
         )}
       >
@@ -139,10 +139,10 @@ export function Navbar({ content }: NavbarProps = {}) {
                 className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                 priority
               />
-              <span className="font-serif text-2xl tracking-[0.22em] uppercase font-light text-charcoal">
+              <span className="font-serif text-2xl tracking-[0.22em] uppercase font-light text-charcoal dark:text-[#F5EFE6]">
                 {content?.brandTitle || 'AVAAT'}
               </span>
-              <span className="text-[9px] font-mono uppercase tracking-widest text-warmMuted hidden sm:inline">
+              <span className="text-[9px] font-mono uppercase tracking-widest text-warmMuted dark:text-neutral-400 hidden sm:inline">
                 &bull; {content?.tagline || 'Architecture & Interiors'}
               </span>
             </Link>

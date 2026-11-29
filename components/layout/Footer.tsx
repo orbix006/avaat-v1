@@ -12,10 +12,10 @@ interface FooterProps {
 
 export function Footer({ content }: FooterProps = {}) {
   return (
-    <footer className="bg-sand/80 backdrop-blur-md border-t border-softBorder">
+    <footer className="bg-sand/80 dark:bg-neutral-950/90 backdrop-blur-md border-t border-softBorder dark:border-white/10 transition-colors duration-300">
       {/* Large wordmark banner */}
-      <div className="border-b border-softBorder overflow-hidden py-10">
-        <p className="font-serif text-[8rem] md:text-[12rem] lg:text-[16rem] text-charcoal/[0.03] leading-none text-center tracking-[0.2em] select-none whitespace-nowrap font-light">
+      <div className="border-b border-softBorder dark:border-white/10 overflow-hidden py-10">
+        <p className="font-serif text-[8rem] md:text-[12rem] lg:text-[16rem] text-charcoal/[0.03] dark:text-white/[0.03] leading-none text-center tracking-[0.2em] select-none whitespace-nowrap font-light">
           {content?.wordmark || 'AVAAT'}
         </p>
       </div>
@@ -107,23 +107,23 @@ export function Footer({ content }: FooterProps = {}) {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-softBorder">
+      <div className="border-t border-softBorder dark:border-white/10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col items-center justify-center gap-4 text-center">
-          <p className="font-mono text-xs text-warmMuted tracking-wide">
+          <p className="font-mono text-xs text-warmMuted dark:text-neutral-400 tracking-wide">
             {content?.copyright || '© 2026 AVAAT Design Studio. All architectural rights reserved.'}
           </p>
           <div className="flex items-center gap-6">
             <Link
-              href="/privacy"
-              className="font-jost text-xs text-muted/50 hover:text-gold transition-colors"
+              href="/privacy-policy"
+              className="font-jost text-xs text-warmMuted/80 dark:text-neutral-400 hover:text-terracotta dark:hover:text-gold transition-colors"
             >
               Privacy Policy
             </Link>
             <Link
-              href="/terms"
-              className="font-jost text-xs text-muted/50 hover:text-gold transition-colors"
+              href="/terms-and-conditions"
+              className="font-jost text-xs text-warmMuted/80 dark:text-neutral-400 hover:text-terracotta dark:hover:text-gold transition-colors"
             >
-              Terms of Service
+              Terms &amp; Conditions
             </Link>
           </div>
           <p className="font-mono text-[11px] text-warmMuted/80 dark:text-neutral-400 tracking-wide">

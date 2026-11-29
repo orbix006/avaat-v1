@@ -1,12 +1,6 @@
 import { createServerClient } from './supabase/server';
 import { sendAdminNotification } from './email';
 import { NewLeadEmail } from '@/components/emails/NewLeadEmail';
-import { ThankYouEmail } from '@/components/emails/ThankYouEmail';
-import { Resend } from 'resend';
-
-// Only needed here to send email to the client directly
-const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_key');
-const SYSTEM_FROM = process.env.SYSTEM_EMAIL_FROM || 'notifications@avaat.in';
 
 export interface LeadData {
   name: string;
@@ -36,9 +30,7 @@ export class LeadAutomation {
     // 2. Notify Admins
     await this.notifyAdmins(data);
 
-    // 3. Send Thank You Email to Prospect
-    await this.sendThankYouEmail(data);
-
+    // 3. Prospect confirmation email is dispatched via /api/send-booking-email upon submission
     // 4. Future Architecture: Lead Assignment & Follow-Up
     await this.assignLead(leadId);
     await this.scheduleFollowUp(leadId);
@@ -78,31 +70,6 @@ export class LeadAutomation {
         message: data.message || '',
       })
     );
-  }
-
-  /**
-   * Sends a confirmation auto-responder to the prospect.
-   */
-  private static async sendThankYouEmail(data: LeadData) {
-    if (!process.env.RESEND_API_KEY) {
-      console.log(`[Automation Mock] Would send Thank You email to ${data.email}`);
-      return;
-    }
-
-    try {
-      const { error } = await resend.emails.send({
-        from: `AVAAT Team <${SYSTEM_FROM}>`,
-        to: [data.email],
-        subject: 'Thank you for your inquiry',
-        react: ThankYouEmail({ name: data.name }),
-      });
-
-      if (error) {
-        console.error(`[Automation Error] Failed to send Thank You email to ${data.email}:`, error);
-      }
-    } catch (error) {
-      console.error(`[Automation Error] Exception sending Thank You email:`, error);
-    }
   }
 
   /**

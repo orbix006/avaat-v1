@@ -3,13 +3,20 @@
 @tailwind utilities;
 
 @layer base {
-  :root,
-  .dark {
-    /* Architectural Palette: Warm Sand & Soft Linen Ground */
+  :root {
+    /* Architectural Light Palette: Warm Sand & Soft Linen Ground */
     --warm-black-rgb: 250 248 245; /* Warm Sand #FAF8F5 */
     --onyx-rgb: 244 239 235;       /* Soft Linen #F4EFEB */
     --ivory-rgb: 22 21 20;         /* Charcoal #161514 */
     --muted-rgb: 85 80 74;         /* Crisp Warm Charcoal/Muted #55504A for high contrast */
+  }
+
+  .dark {
+    /* Architectural Dark Palette: Deep Obsidian & Warm Ivory */
+    --warm-black-rgb: 15 15 16;    /* Deep Obsidian #0F0F10 */
+    --onyx-rgb: 24 23 22;          /* Warm Charcoal #181716 */
+    --ivory-rgb: 245 239 230;      /* Warm Ivory #F5EFE6 */
+    --muted-rgb: 175 169 160;      /* Warm Stone Muted #AFA9A0 */
   }
 
   /* Accessibility override: elements with a gold background must always use dark text/icons */
@@ -23,17 +30,17 @@
   }
 
   body {
-    @apply bg-warm-black text-ivory font-jost antialiased selection:bg-terracotta selection:text-white;
-    color: #161514;
+    @apply bg-warm-black text-ivory font-jost antialiased selection:bg-terracotta selection:text-white transition-colors duration-300;
+    color: rgb(var(--ivory-rgb));
   }
 
   h1, h2, h3, h4, h5, h6 {
-    color: #161514;
+    color: rgb(var(--ivory-rgb));
     font-family: var(--font-cormorant), serif;
   }
 
   p {
-    color: #55504A;
+    color: rgb(var(--muted-rgb));
   }
 
   /* Custom thin scrollbar in warm brass & stone */
@@ -314,11 +321,11 @@ footer.bg-onyx {
 
 @layer components {
   .gold-btn-primary {
-    @apply inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-charcoal text-white font-mono text-[11px] uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:bg-terracotta hover:-translate-y-0.5 shadow-sm;
+    @apply inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-charcoal dark:bg-gold text-white dark:text-[#161514] font-mono text-[11px] uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:bg-terracotta dark:hover:bg-gold-light hover:-translate-y-0.5 shadow-sm;
   }
 
   .gold-btn-outline {
-    @apply inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white/70 text-charcoal border border-softBorder font-mono text-[11px] uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:border-charcoal hover:bg-white hover:-translate-y-0.5 shadow-sm;
+    @apply inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white/70 dark:bg-neutral-900/70 text-charcoal dark:text-[#F5EFE6] border border-softBorder dark:border-white/15 font-mono text-[11px] uppercase tracking-[0.18em] font-semibold transition-all duration-300 hover:border-charcoal dark:hover:border-gold hover:bg-white dark:hover:bg-neutral-900 hover:-translate-y-0.5 shadow-sm;
   }
 
   .section-pad {
@@ -326,14 +333,63 @@ footer.bg-onyx {
   }
 
   .eyebrow {
-    @apply font-mono text-terracotta uppercase tracking-[0.28em] text-[11px] sm:text-xs font-semibold;
+    @apply font-mono text-terracotta dark:text-gold uppercase tracking-[0.28em] text-[11px] sm:text-xs font-semibold;
   }
 
   .section-heading {
-    @apply font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.04] text-charcoal mb-4 font-light tracking-tight;
+    @apply font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl leading-[1.04] text-charcoal dark:text-[#F5EFE6] mb-4 font-light tracking-tight;
   }
 
   .gold-line {
-    @apply w-24 h-[1px] bg-terracotta/40 block my-8;
+    @apply w-24 h-[1px] bg-terracotta/40 dark:bg-gold/40 block my-8;
   }
+}
+
+/* Dark-mode architectural surface & token adaptations for public pages */
+.dark .text-charcoal {
+  color: #f5efe6;
+}
+.dark .text-warmMuted {
+  color: #afa9a0;
+}
+.dark .bg-sand {
+  background-color: #0f0f10;
+}
+.dark .bg-sand\/90 {
+  background-color: rgba(15, 15, 16, 0.9);
+}
+.dark .bg-sand\/80 {
+  background-color: rgba(15, 15, 16, 0.85);
+}
+.dark .bg-linen {
+  background-color: #181716;
+}
+.dark .bg-stoneBase,
+.dark .bg-stoneBase\/60 {
+  background-color: rgba(34, 32, 30, 0.8);
+}
+.dark .border-softBorder {
+  border-color: rgba(250, 248, 245, 0.1);
+}
+.dark main .bg-white\/70,
+.dark main .bg-white\/80,
+.dark main .bg-white\/85 {
+  background-color: rgba(24, 23, 22, 0.85);
+  border-color: rgba(250, 248, 245, 0.1);
+}
+.dark main .hover\:bg-white:hover {
+  background-color: rgba(32, 30, 28, 0.95);
+}
+.dark main section.bg-\[\#0F0F10\] h2,
+.dark main section.bg-\[\#0F0F10\] h3,
+.dark main section.bg-\[\#0F0F10\] span.text-\[\#F5EFE6\] {
+  color: #f5efe6 !important;
+}
+.dark main section.bg-\[\#0F0F10\] p.text-\[\#F5EFE6\]\/70,
+.dark main section.bg-\[\#0F0F10\] p.text-\[\#F5EFE6\]\/60 {
+  color: #afa9a0 !important;
+}
+.dark main section.bg-\[\#0F0F10\] a {
+  background-color: rgba(24, 23, 22, 0.78) !important;
+  border-color: rgba(250, 248, 245, 0.1) !important;
 }
