@@ -225,7 +225,7 @@ export function Hero({ slides = [], settings: _settings = {}, content }: HeroPro
       </div>
 
       {/* Luxury Soft Tint Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-sand via-sand/85 to-sand/65 z-10 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-sand via-sand/85 to-sand/65 dark:from-[#0F0F10] dark:via-[#0F0F10]/85 dark:to-[#0F0F10]/70 z-10 pointer-events-none" />
 
       {/* Floating Subtle Particles Canvas */}
       <canvas
@@ -335,7 +335,7 @@ export function Hero({ slides = [], settings: _settings = {}, content }: HeroPro
             <Link
               href={activeSlide.ctaPrimaryHref || '/portfolio'}
               id="hero-cta-primary"
-              className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-charcoal text-white font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase font-semibold hover:bg-terracotta transition-colors shadow-sm group"
+              className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-charcoal dark:bg-gold text-white dark:text-[#161514] font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase font-semibold hover:bg-terracotta dark:hover:bg-gold-light transition-colors shadow-sm group"
             >
               {activeSlide.ctaPrimaryLabel || 'View Portfolio'}
               <ArrowRight className="ml-2 w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -343,7 +343,7 @@ export function Hero({ slides = [], settings: _settings = {}, content }: HeroPro
             <Link
               href={activeSlide.ctaSecondaryHref || '/contact'}
               id="hero-cta-secondary"
-              className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white/70 text-charcoal border border-softBorder font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase font-semibold hover:border-charcoal hover:bg-white transition-all shadow-sm"
+              className="inline-flex items-center justify-center px-8 py-3.5 rounded-full bg-white/75 dark:bg-neutral-900/80 text-neutral-900 dark:text-white border border-neutral-200 dark:border-neutral-700 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase font-semibold hover:border-charcoal dark:hover:border-gold hover:bg-white dark:hover:bg-neutral-900 transition-all shadow-sm"
             >
               {activeSlide.ctaSecondaryLabel || 'Book Consultation'}
             </Link>

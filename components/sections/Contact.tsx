@@ -182,20 +182,20 @@ export function Contact({ content }: ContactProps = {}) {
                       target={detail.label === 'Studio Location' || detail.label === 'WhatsApp' ? '_blank' : undefined}
                       rel={detail.label === 'Studio Location' || detail.label === 'WhatsApp' ? 'noopener noreferrer' : undefined}
                       aria-label={detail.ariaLabel}
-                      className="flex items-center gap-5 p-4 rounded-2xl border border-softBorder bg-white/70 hover:bg-white hover:border-charcoal/30 hover:shadow-md transition-all duration-300"
+                      className="flex items-center gap-5 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/85 dark:bg-neutral-900 hover:bg-white dark:hover:bg-neutral-800/90 hover:border-charcoal/30 dark:hover:border-gold/40 hover:shadow-md transition-all duration-300"
                     >
-                      <div className="w-11 h-11 rounded-xl bg-stoneBase flex items-center justify-center text-charcoal group-hover:bg-charcoal group-hover:text-white transition-colors duration-300">
+                      <div className="w-11 h-11 rounded-xl bg-neutral-200/80 dark:bg-white/10 flex items-center justify-center text-neutral-900 dark:text-white group-hover:bg-charcoal dark:group-hover:bg-gold group-hover:text-white dark:group-hover:text-[#161514] transition-colors duration-300">
                         <Icon className="w-5 h-5" />
                       </div>
                       <div className="flex-1">
-                        <span className="block font-mono text-[9px] tracking-widest text-warmMuted uppercase mb-0.5">
+                        <span className="block font-mono text-[9px] tracking-widest text-neutral-600 dark:text-neutral-400 uppercase mb-0.5">
                           {detail.label}
                         </span>
-                        <span className="block font-jost text-sm text-charcoal font-medium group-hover:text-terracotta transition-colors duration-300">
+                        <span className="block font-jost text-sm text-neutral-900 dark:text-white font-medium group-hover:text-terracotta dark:group-hover:text-gold transition-colors duration-300">
                           {detail.value}
                         </span>
                       </div>
-                      <div className="text-warmMuted/50 group-hover:text-charcoal transition-colors duration-300 font-mono text-sm pr-2">
+                      <div className="text-neutral-500 dark:text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-gold transition-colors duration-300 font-mono text-sm pr-2">
                         →
                       </div>
                     </a>
@@ -213,7 +213,7 @@ export function Contact({ content }: ContactProps = {}) {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="lg:col-span-6 flex justify-center"
           >
-            <div className="w-full max-w-lg p-8 sm:p-10 rounded-2xl border border-softBorder bg-white/85 shadow-xl backdrop-blur-md">
+            <div className="w-full max-w-lg p-8 sm:p-10 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/90 dark:bg-neutral-900/95 shadow-xl backdrop-blur-md">
               <div className="mb-8">
                 <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-terracotta font-semibold block mb-1">
                   Inquiry Form
@@ -304,7 +304,7 @@ export function Contact({ content }: ContactProps = {}) {
                     id="contact-submit"
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-charcoal hover:bg-terracotta text-white font-mono text-xs tracking-[0.2em] uppercase font-semibold py-4 rounded-full transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-charcoal dark:bg-gold hover:bg-terracotta dark:hover:bg-gold-light text-white dark:text-[#161514] font-mono text-xs tracking-[0.2em] uppercase font-semibold py-4 rounded-full transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isSubmitting ? (
                       <>

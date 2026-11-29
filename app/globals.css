@@ -372,9 +372,11 @@ footer.bg-onyx {
   border-color: rgba(250, 248, 245, 0.1);
 }
 .dark main .bg-white\/70,
+.dark main .bg-white\/75,
 .dark main .bg-white\/80,
-.dark main .bg-white\/85 {
-  background-color: rgba(24, 23, 22, 0.85);
+.dark main .bg-white\/85,
+.dark main .bg-white\/90 {
+  background-color: rgba(23, 23, 23, 0.9);
   border-color: rgba(250, 248, 245, 0.1);
 }
 .dark main .hover\:bg-white:hover {

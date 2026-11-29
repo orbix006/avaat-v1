@@ -54,8 +54,8 @@ export function PortfolioClient({ projects, content }: PortfolioClientProps) {
               className={cn(
                 'font-mono text-[10px] tracking-wider uppercase px-4 py-2 rounded-full transition-all duration-300 select-none',
                 activeFilter === value
-                  ? 'bg-charcoal text-white shadow-sm'
-                  : 'bg-white/70 text-charcoal border border-softBorder hover:border-charcoal hover:bg-white'
+                  ? 'bg-charcoal dark:bg-gold text-white dark:text-[#161514] shadow-sm'
+                  : 'bg-white/80 dark:bg-neutral-900 text-neutral-900 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-800 hover:border-charcoal dark:hover:border-gold hover:bg-white dark:hover:bg-neutral-800'
               )}
             >
               {label}

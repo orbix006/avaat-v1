@@ -48,7 +48,7 @@ const renderServiceIcon = (iconName: string | null | undefined, iconSvg: string 
   if (iconSvg) {
     return (
       <div
-        className="w-5 h-5 text-gold flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:stroke-current"
+        className="w-5 h-5 text-neutral-900 dark:text-gold flex items-center justify-center [&>svg]:w-full [&>svg]:h-full [&>svg]:stroke-current"
         dangerouslySetInnerHTML={{ __html: iconSvg }}
       />
     );
@@ -58,12 +58,12 @@ const renderServiceIcon = (iconName: string | null | undefined, iconSvg: string 
   if (iconName) {
     const LucideIconComponent = LucideIconMap[iconName];
     if (LucideIconComponent) {
-      return <LucideIconComponent className="w-5 h-5 text-gold stroke-[1.5]" />;
+      return <LucideIconComponent className="w-5 h-5 text-neutral-900 dark:text-gold stroke-[1.75]" />;
     }
   }
 
   // 3. Fallback: Luxury themed Sparkles icon if no matching icon is found
-  return <Sparkles className="w-5 h-5 text-gold stroke-[1.5]" />;
+  return <Sparkles className="w-5 h-5 text-neutral-900 dark:text-gold stroke-[1.75]" />;
 };
 
 export function ServiceCard({ service, index = 0, className }: ServiceCardProps) {
@@ -83,27 +83,27 @@ export function ServiceCard({ service, index = 0, className }: ServiceCardProps)
       transition={{ duration: 0.7, delay: animationDelay, ease: [0.16, 1, 0.3, 1] }}
       whileHover={{ y: -4 }}
       className={cn(
-        'group relative p-8 md:p-10 rounded-2xl bg-white/75 backdrop-blur-md border border-softBorder hover:border-terracotta/30 hover:shadow-[0_16px_36px_-12px_rgba(22,21,20,0.06)] transition-all duration-400 flex flex-col h-full overflow-hidden',
+        'group relative p-8 md:p-10 rounded-2xl bg-white/85 dark:bg-neutral-900 backdrop-blur-md border border-neutral-200 dark:border-neutral-800 hover:border-terracotta/40 dark:hover:border-gold/40 hover:shadow-[0_16px_36px_-12px_rgba(22,21,20,0.08)] dark:hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.45)] transition-all duration-400 flex flex-col h-full overflow-hidden',
         className
       )}
     >
       {/* Phase Indicator */}
-      <span className="font-mono text-[11px] text-terracotta font-semibold uppercase tracking-[0.2em] mb-4 block">
+      <span className="font-mono text-[11px] text-terracotta dark:text-gold font-semibold uppercase tracking-[0.2em] mb-4 block">
         Phase 0{index + 1}
       </span>
 
       {/* Icon Frame */}
-      <div className="w-12 h-12 rounded-xl border border-softBorder bg-sand/60 flex items-center justify-center text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-6 flex-shrink-0">
+      <div className="w-12 h-12 rounded-xl border border-neutral-300/70 dark:border-white/10 bg-neutral-200/80 dark:bg-white/10 flex items-center justify-center text-neutral-900 dark:text-gold group-hover:text-terracotta dark:group-hover:text-gold transition-colors duration-300 mb-6 flex-shrink-0">
         {renderServiceIcon(service.iconName, 'iconSvg' in service ? service.iconSvg : undefined)}
       </div>
 
       {/* Service Title */}
-      <h3 className="font-serif text-2xl sm:text-3xl text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-3 font-normal tracking-tight">
+      <h3 className="font-serif text-2xl sm:text-3xl text-neutral-900 dark:text-white group-hover:text-terracotta dark:group-hover:text-gold transition-colors duration-300 mb-3 font-normal tracking-tight">
         {service.title}
       </h3>
 
       {/* Description */}
-      <p className="font-jost text-sm sm:text-base text-warmMuted leading-relaxed flex-grow font-normal">
+      <p className="font-jost text-sm sm:text-base text-neutral-700 dark:text-neutral-300 leading-relaxed flex-grow font-normal">
         {displayDescription}
       </p>
     </motion.div>

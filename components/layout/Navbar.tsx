@@ -157,7 +157,9 @@ export function Navbar({ content }: NavbarProps = {}) {
                       href={link.href}
                       className={cn(
                         'relative py-2 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-300 group block font-medium',
-                        isActive ? 'text-charcoal' : 'text-warmMuted hover:text-charcoal'
+                        isActive
+                          ? 'text-charcoal dark:text-[#F5EFE6]'
+                          : 'text-warmMuted dark:text-neutral-400 hover:text-charcoal dark:hover:text-[#F5EFE6]'
                       )}
                     >
                       {link.label}
@@ -199,7 +201,7 @@ export function Navbar({ content }: NavbarProps = {}) {
               <Link
                 href={content?.ctaHref || '/#contact'}
                 id="navbar-cta"
-                className="hidden md:inline-flex items-center px-5 py-2.5 rounded-full bg-charcoal text-white font-mono text-[10px] uppercase tracking-[0.18em] font-semibold hover:bg-terracotta transition-colors shadow-sm"
+                className="hidden md:inline-flex items-center px-5 py-2.5 rounded-full bg-charcoal dark:bg-gold text-white dark:text-[#161514] font-mono text-[10px] uppercase tracking-[0.18em] font-semibold hover:bg-terracotta dark:hover:bg-gold-light transition-colors shadow-sm"
               >
                 {content?.ctaText || 'Book Consultation'}
               </Link>

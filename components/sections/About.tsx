@@ -36,7 +36,7 @@ export function About({ content }: AboutProps) {
             />
 
             {/* Paragraph Content Blocks */}
-            <div className="space-y-6 font-jost text-[#3A3632] text-base md:text-lg leading-relaxed font-normal max-w-2xl">
+            <div className="space-y-6 font-jost text-[#3A3632] dark:text-neutral-300 text-base md:text-lg leading-relaxed font-normal max-w-2xl">
               <motion.p
                 initial={{ opacity: 0, y: 15 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}

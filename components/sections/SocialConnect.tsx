@@ -87,10 +87,10 @@ export function SocialConnect() {
             viewport={{ once: true, margin: '-60px' }}
             transition={{ duration: 0.65 }}
           >
-            <span className="font-mono text-[11px] tracking-[0.28em] uppercase text-terracotta block mb-3 font-semibold">
+            <span className="font-mono text-[11px] tracking-[0.28em] uppercase text-terracotta dark:text-gold block mb-3 font-semibold">
               Connect With AVAAT
             </span>
-            <h2 className="font-serif text-4xl sm:text-5xl text-charcoal leading-tight mb-4 font-light">
+            <h2 className="font-serif text-4xl sm:text-5xl text-neutral-900 dark:text-white leading-tight mb-4 font-light">
               Follow our latest projects, design insights, and studio updates.
             </h2>
           </motion.div>
@@ -112,25 +112,25 @@ export function SocialConnect() {
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 whileHover={{ y: -6, scale: 1.02 }}
-                className="group relative flex flex-col justify-between p-8 rounded-2xl bg-white/75 border border-softBorder hover:border-terracotta/30 hover:shadow-[0_16px_36px_-12px_rgba(22,21,20,0.06)] transition-all duration-300 backdrop-blur-md overflow-hidden"
+                className="group relative flex flex-col justify-between p-8 rounded-2xl bg-white/85 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-terracotta/40 dark:hover:border-gold/40 hover:shadow-[0_16px_36px_-12px_rgba(22,21,20,0.08)] dark:hover:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.45)] transition-all duration-300 backdrop-blur-md overflow-hidden"
               >
                 <div>
                   {/* Icon */}
-                  <div className="w-12 h-12 rounded-xl bg-sand/60 border border-softBorder flex items-center justify-center text-charcoal mb-6 group-hover:text-terracotta group-hover:border-terracotta/25 transition-colors duration-300">
+                  <div className="w-12 h-12 rounded-xl bg-neutral-200/80 dark:bg-white/10 border border-neutral-300/70 dark:border-white/10 flex items-center justify-center text-neutral-900 dark:text-white mb-6 group-hover:text-terracotta dark:group-hover:text-gold group-hover:border-terracotta/25 transition-colors duration-300">
                     <Icon className="w-5 h-5" />
                   </div>
 
                   {/* Text Details */}
-                  <h3 className="font-serif text-2xl text-charcoal group-hover:text-terracotta transition-colors mb-2 font-normal">
+                  <h3 className="font-serif text-2xl text-neutral-900 dark:text-white group-hover:text-terracotta dark:group-hover:text-gold transition-colors mb-2 font-normal">
                     {social.name}
                   </h3>
-                  <p className="font-jost text-sm text-warmMuted leading-relaxed mb-8 font-normal">
+                  <p className="font-jost text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed mb-8 font-normal">
                     {social.description}
                   </p>
                 </div>
 
                 {/* Bottom Action Area */}
-                <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase text-terracotta mt-auto font-semibold">
+                <div className="flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase text-terracotta dark:text-gold mt-auto font-semibold">
                   <span>Open Link</span>
                   <ArrowUpRight className="w-3.5 h-3.5 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
                 </div>

@@ -123,7 +123,7 @@ export function Process({ content }: ProcessProps = {}) {
                     duration: 0.6,
                     ease: [0.34, 1.56, 0.64, 1], // bouncy visual pop
                   }}
-                  className="w-14 h-14 rounded-full border border-softBorder group-hover:border-terracotta bg-white/90 flex items-center justify-center font-serif text-charcoal group-hover:text-terracotta text-xl z-10 shadow-sm transition-all duration-300 cursor-default"
+                  className="w-14 h-14 rounded-full border border-softBorder dark:border-neutral-800 group-hover:border-terracotta bg-white/90 dark:bg-neutral-900 flex items-center justify-center font-serif text-neutral-900 dark:text-white group-hover:text-terracotta dark:group-hover:text-gold text-xl z-10 shadow-sm transition-all duration-300 cursor-default"
                 >
                   {step.number}
                 </motion.div>
@@ -135,10 +135,10 @@ export function Process({ content }: ProcessProps = {}) {
                   transition={{ delay: idx * 0.15 + 0.45, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
                   className="mt-8"
                 >
-                  <h3 className="font-serif text-2xl text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-2 font-normal">
+                  <h3 className="font-serif text-2xl text-neutral-900 dark:text-white group-hover:text-terracotta dark:group-hover:text-gold transition-colors duration-300 mb-2 font-normal">
                     {step.title}
                   </h3>
-                  <p className="font-jost text-sm text-warmMuted leading-relaxed font-normal px-2">
+                  <p className="font-jost text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed font-normal px-2">
                     {step.description}
                   </p>
                 </motion.div>
@@ -174,7 +174,7 @@ export function Process({ content }: ProcessProps = {}) {
                     duration: 0.55,
                     ease: [0.34, 1.56, 0.64, 1],
                   }}
-                  className="w-14 h-14 rounded-full border border-softBorder group-hover:border-terracotta bg-white/90 flex items-center justify-center font-serif text-charcoal group-hover:text-terracotta text-xl z-10 flex-shrink-0 shadow-sm transition-all duration-300 cursor-default"
+                  className="w-14 h-14 rounded-full border border-softBorder dark:border-neutral-800 group-hover:border-terracotta bg-white/90 dark:bg-neutral-900 flex items-center justify-center font-serif text-neutral-900 dark:text-white group-hover:text-terracotta dark:group-hover:text-gold text-xl z-10 flex-shrink-0 shadow-sm transition-all duration-300 cursor-default"
                 >
                   {step.number}
                 </motion.div>
@@ -186,10 +186,10 @@ export function Process({ content }: ProcessProps = {}) {
                   transition={{ delay: idx * 0.12 + 0.35, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
                   className="pt-2"
                 >
-                  <h3 className="font-serif text-2xl text-charcoal group-hover:text-terracotta transition-colors duration-300 mb-2 font-normal">
+                  <h3 className="font-serif text-2xl text-neutral-900 dark:text-white group-hover:text-terracotta dark:group-hover:text-gold transition-colors duration-300 mb-2 font-normal">
                     {step.title}
                   </h3>
-                  <p className="font-jost text-sm text-warmMuted leading-relaxed font-normal max-w-md">
+                  <p className="font-jost text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed font-normal max-w-md">
                     {step.description}
                   </p>
                 </motion.div>

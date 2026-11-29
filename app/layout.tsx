@@ -100,7 +100,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable}`} suppressHydrationWarning>
       <body className="bg-warm-black text-ivory min-h-screen flex flex-col cursor-none antialiased relative">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="avaat-theme">
           <MotionConfig reducedMotion="user">
             <LenisProvider>
               <ToastProvider>
