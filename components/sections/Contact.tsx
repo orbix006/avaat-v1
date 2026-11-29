@@ -78,21 +78,27 @@ export function Contact({ content }: ContactProps = {}) {
       const result = await res.json();
       if (res.ok && (result.success || result.mocked)) {
         // Trigger confirmation email immediately upon successful booking submission
-        fetch('/api/send-booking-email', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: data.name,
-            email: data.email,
-            phone: data.phone,
-            projectType: data.projectType || 'Architectural & Interior Consultation',
-            budget: data.budget || 'To be discussed',
-            message: data.message,
-            bookedAt: new Date().toISOString(),
-          }),
-        }).catch((err) => {
+        try {
+          const emailRes = await fetch('/api/send-booking-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              name: data.name,
+              email: data.email,
+              phone: data.phone,
+              projectType: data.projectType || 'Architectural & Interior Consultation',
+              budget: data.budget || 'To be discussed',
+              message: data.message,
+              bookedAt: new Date().toISOString(),
+            }),
+          });
+          if (!emailRes.ok) {
+            const errBody = await emailRes.json().catch(() => null);
+            console.error('Booking confirmation email error:', errBody?.error || emailRes.statusText);
+          }
+        } catch (err) {
           console.error('Failed to trigger booking confirmation email:', err);
-        });
+        }
 
         toast('Inquiry submitted successfully. Confirmation sent to your email!', 'success');
         setSubmitted(true);

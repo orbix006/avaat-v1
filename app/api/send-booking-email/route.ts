@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from 'resend';
 import { z } from 'zod';
+import { sendSmtpEmail } from '@/lib/email';
 
 const bookingEmailSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -43,7 +43,7 @@ function buildBookingConfirmationHtml(params: {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Consultation Booking Confirmed — AVAAT Designs</title>
+    <title>Consultation Booking Confirmed — Avaat Design</title>
   </head>
   <body style="margin:0;padding:0;background-color:#FAF8F5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#161514;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF8F5;padding:32px 16px;">
@@ -56,7 +56,7 @@ function buildBookingConfirmationHtml(params: {
             <tr>
               <td style="padding:36px 36px 24px 36px;border-bottom:1px solid #F0ECE6;">
                 <p style="margin:0 0 8px 0;font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:#B65E3E;font-weight:600;">
-                  AVAAT Designs • Architecture &amp; Interiors
+                  Avaat Design • Architecture &amp; Interiors
                 </p>
                 <h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:600;color:#161514;">
                   Your Consultation Booking is Confirmed
@@ -69,7 +69,7 @@ function buildBookingConfirmationHtml(params: {
                   Dear ${safeName},
                 </p>
                 <p style="margin:0 0 24px 0;font-size:15px;line-height:1.65;color:#3F3B36;">
-                  Thank you for booking a consultation with <strong>AVAAT Designs</strong>. We have received your project inquiry and our architectural curation team will reach out within 24 hours to finalize your session.
+                  Thank you for booking a consultation with <strong>Avaat Design</strong>. We have received your project inquiry and our architectural curation team will reach out within 24 hours to finalize your session.
                 </p>
 
                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#FAF8F5;border:1px solid #EAE4DC;border-radius:12px;padding:20px;margin-bottom:24px;">
@@ -119,7 +119,7 @@ function buildBookingConfirmationHtml(params: {
             </tr>
             <tr>
               <td style="padding:20px 36px;background-color:#F4EFEB;border-top:1px solid #EAE4DC;font-size:12px;color:#7D776F;line-height:1.6;">
-                <strong style="color:#161514;">AVAAT Designs Studio</strong><br />
+                <strong style="color:#161514;">Avaat Design Studio</strong><br />
                 Jodhpur, Rajasthan, India &bull;
                 <a href="https://avaatdesigns.in" style="color:#B65E3E;text-decoration:none;">avaatdesigns.in</a>
               </td>
@@ -171,24 +171,6 @@ export async function POST(req: NextRequest) {
           timeZone: 'Asia/Kolkata',
         });
 
-    const apiKey = process.env.RESEND_API_KEY;
-    const fromEmail =
-      process.env.RESEND_FROM_EMAIL ||
-      process.env.SYSTEM_EMAIL_FROM ||
-      'AVAAT Designs <onboarding@resend.dev>';
-
-    if (!apiKey) {
-      console.log(
-        `[BOOKING EMAIL MOCK] RESEND_API_KEY not set. Would send confirmation email to ${email} for ${name} (${projectType}).`
-      );
-      return NextResponse.json({
-        success: true,
-        mocked: true,
-        message: 'RESEND_API_KEY is not configured; email delivery skipped in mock mode.',
-      });
-    }
-
-    const resend = new Resend(apiKey);
     const html = buildBookingConfirmationHtml({
       name,
       email,
@@ -199,25 +181,26 @@ export async function POST(req: NextRequest) {
       formattedDateTime: `${formattedDateTime} IST`,
     });
 
-    const { data, error } = await resend.emails.send({
-      from: fromEmail,
-      to: [email],
-      subject: 'Your Consultation Booking with AVAAT Designs is Confirmed',
+    const text = `Dear ${name},\n\nYour consultation booking with Avaat Design is confirmed.\n\nBooking Details:\n- Submitted On: ${formattedDateTime} IST\n- Service / Project Type: ${projectType || 'Architectural & Interior Consultation'}\n- Budget Range: ${budget || 'To be discussed'}\n- Phone: ${phone || 'Not provided'}\n${message ? `- Project Brief: ${message}\n` : ''}\nOur team will reach out within 24 hours.\n\nWarm regards,\nAvaat Design Studio\nhttps://avaatdesigns.in`;
+
+    const result = await sendSmtpEmail({
+      to: email,
+      subject: 'Your Consultation Booking with Avaat Design is Confirmed',
       html,
-      text: `Dear ${name},\n\nYour consultation booking with AVAAT Designs is confirmed.\n\nBooking Details:\n- Submitted On: ${formattedDateTime} IST\n- Service / Project Type: ${projectType || 'Architectural & Interior Consultation'}\n- Budget Range: ${budget || 'To be discussed'}\n- Phone: ${phone || 'Not provided'}\n${message ? `- Project Brief: ${message}\n` : ''}\nOur team will reach out within 24 hours.\n\nWarm regards,\nAVAAT Designs Studio\nhttps://avaatdesigns.in`,
+      text,
+      replyTo: process.env.SMTP_USER?.trim(),
     });
 
-    if (error) {
-      console.error('[SEND BOOKING EMAIL ERROR]:', error);
+    if (!result.success) {
       return NextResponse.json(
-        { success: false, error: error.message || 'Failed to send booking confirmation email.' },
-        { status: 502 }
+        { success: false, error: result.error || 'Failed to send booking confirmation email.' },
+        { status: 500 }
       );
     }
 
     return NextResponse.json({
       success: true,
-      id: data?.id || null,
+      messageId: result.messageId || null,
     });
   } catch (err: any) {
     console.error('[SEND BOOKING EMAIL EXCEPTION]:', err);

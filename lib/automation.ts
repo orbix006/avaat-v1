@@ -1,6 +1,5 @@
 import { createServerClient } from './supabase/server';
-import { sendAdminNotification } from './email';
-import { NewLeadEmail } from '@/components/emails/NewLeadEmail';
+import { sendAdminLeadNotification } from './email';
 
 export interface LeadData {
   name: string;
@@ -56,20 +55,24 @@ export class LeadAutomation {
   }
 
   /**
-   * Dispatches the internal admin notification.
+   * Dispatches the internal admin notification via Gmail SMTP.
    */
   private static async notifyAdmins(data: LeadData) {
-    await sendAdminNotification(
-      `New Lead: ${data.name} - ${data.projectType}`,
-      NewLeadEmail({
+    try {
+      const result = await sendAdminLeadNotification({
         name: data.name,
         email: data.email,
         phone: data.phone,
         budget: data.budget,
         projectType: data.projectType,
         message: data.message || '',
-      })
-    );
+      });
+      if (!result.success) {
+        console.error('[Automation Error] Admin notification email failed:', result.error);
+      }
+    } catch (err) {
+      console.error('[Automation Exception] Failed to dispatch admin notification:', err);
+    }
   }
 
   /**

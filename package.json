@@ -27,6 +27,7 @@
     "lucide-react": "^0.420.0",
     "next": "14.2.5",
     "next-themes": "^0.4.6",
+    "nodemailer": "^10.6.1",
     "react": "^18",
     "react-compare-image": "^3.4.0",
     "react-dom": "^18",
@@ -38,6 +39,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "autoprefixer": "^10.5.0",
