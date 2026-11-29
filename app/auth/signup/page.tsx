@@ -134,6 +134,7 @@ export default function SignupPage() {
   const [isPending, startTransition] = useTransition();
   const [isVerifying, setIsVerifying] = useState(false);
   const [isResending, setIsResending] = useState(false);
+  const verifyingRef = useRef(false);
   const otpInputsRef = useRef<Array<HTMLInputElement | null>>([]);
   const router = useRouter();
   const { toast } = useToast();
@@ -160,6 +161,16 @@ export default function SignupPage() {
     }, 1000);
     return () => clearInterval(timer);
   }, [cooldown]);
+
+  // Focus first OTP box when entering OTP verification step
+  useEffect(() => {
+    if (step === 'otp') {
+      const id = setTimeout(() => {
+        otpInputsRef.current[0]?.focus();
+      }, 50);
+      return () => clearTimeout(id);
+    }
+  }, [step]);
 
   // Step 1: Validate inputs locally and send 6-digit OTP via Supabase Auth
   const onSubmitDetails = async (data: SignupInput) => {
@@ -243,33 +254,72 @@ export default function SignupPage() {
     }
   };
 
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, OTP_LENGTH);
+    if (!pasted) return;
+
+    setOtpError(null);
+    const updated = Array(OTP_LENGTH).fill('');
+    for (let i = 0; i < pasted.length; i++) {
+      updated[i] = pasted[i];
+    }
+    setOtpDigits(updated);
+    const nextFocus = Math.min(pasted.length, OTP_LENGTH - 1);
+    otpInputsRef.current[nextFocus]?.focus();
+  };
+
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Backspace' && !otpDigits[index] && index > 0) {
       otpInputsRef.current[index - 1]?.focus();
+    } else if (e.key === 'ArrowLeft' && index > 0) {
+      e.preventDefault();
+      otpInputsRef.current[index - 1]?.focus();
+    } else if (e.key === 'ArrowRight' && index < OTP_LENGTH - 1) {
+      e.preventDefault();
+      otpInputsRef.current[index + 1]?.focus();
     }
   };
 
   // Step 2: Verify 6-digit OTP -> attach password & full_name via updateUser -> sync profile -> redirect
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pendingDetails) return;
+    if (!pendingDetails || verifyingRef.current || isVerifying) return;
 
-    const otp = otpDigits.join('');
-    if (otp.length !== OTP_LENGTH) {
+    const cleanEmail = pendingDetails.email.trim().toLowerCase();
+    const cleanToken = otpDigits.join('').trim();
+    if (cleanToken.length !== OTP_LENGTH) {
       setOtpError('Please enter the complete 6-digit verification code.');
       return;
     }
 
+    verifyingRef.current = true;
     setOtpError(null);
     setIsVerifying(true);
     toast('Verifying code and finalizing account...', 'loading');
 
     try {
-      const { data: verifyData, error: verifyError } = await supabase.auth.verifyOtp({
-        email: pendingDetails.email,
-        token: otp,
+      let { data: verifyData, error: verifyError } = await supabase.auth.verifyOtp({
+        email: cleanEmail,
+        token: cleanToken,
         type: 'email',
       });
+
+      // Fallback: if Supabase issued a signup-confirmation OTP token instead of an email OTP token, retry once with type: 'signup'
+      if (verifyError) {
+        const errText = (verifyError.message || '').toLowerCase();
+        if (errText.includes('expired') || errText.includes('invalid') || verifyError.code === 'otp_expired') {
+          const fallbackRes = await supabase.auth.verifyOtp({
+            email: cleanEmail,
+            token: cleanToken,
+            type: 'signup',
+          });
+          if (!fallbackRes.error) {
+            verifyData = fallbackRes.data;
+            verifyError = null;
+          }
+        }
+      }
 
       if (verifyError) {
         const msg = formatAndLogAuthError(
@@ -307,7 +357,7 @@ export default function SignupPage() {
             {
               id: verifiedUser.id,
               full_name: pendingDetails.fullName,
-              email: pendingDetails.email,
+              email: cleanEmail,
               updated_at: new Date().toISOString(),
             },
             { onConflict: 'id' }
@@ -320,7 +370,7 @@ export default function SignupPage() {
       // Clear sensitive password from memory
       setPendingDetails({
         fullName: pendingDetails.fullName,
-        email: pendingDetails.email,
+        email: cleanEmail,
         password: '',
       });
 
@@ -337,19 +387,22 @@ export default function SignupPage() {
       setOtpError(msg);
       toast(msg, 'error');
     } finally {
+      verifyingRef.current = false;
       setIsVerifying(false);
     }
   };
 
   const handleResendOtp = async () => {
-    if (!pendingDetails || cooldown > 0 || isResending) return;
+    if (!pendingDetails || cooldown > 0 || isResending || isVerifying) return;
 
+    const cleanEmail = pendingDetails.email.trim().toLowerCase();
     setOtpError(null);
+    setOtpDigits(Array(OTP_LENGTH).fill(''));
     setIsResending(true);
 
     try {
       const { error } = await supabase.auth.signInWithOtp({
-        email: pendingDetails.email,
+        email: cleanEmail,
         options: {
           shouldCreateUser: true,
           data: { full_name: pendingDetails.fullName },
@@ -368,7 +421,10 @@ export default function SignupPage() {
       }
 
       setCooldown(RESEND_COOLDOWN_SECONDS);
-      toast(`New 6-digit code sent to ${pendingDetails.email}`, 'success');
+      toast(`New 6-digit code sent to ${cleanEmail}`, 'success');
+      setTimeout(() => {
+        otpInputsRef.current[0]?.focus();
+      }, 0);
     } catch (err: unknown) {
       const msg = formatAndLogAuthError(
         'RESEND_OTP_EXCEPTION',
@@ -632,6 +688,8 @@ export default function SignupPage() {
                         value={digit}
                         disabled={isVerifying}
                         onChange={(e) => handleOtpChange(index, e.target.value)}
+                        onPaste={handleOtpPaste}
+                        onFocus={(e) => e.target.select()}
                         onKeyDown={(e) => handleOtpKeyDown(index, e)}
                         aria-label={`Verification digit ${index + 1}`}
                         className="h-12 sm:h-14 text-center text-lg sm:text-xl font-mono font-bold bg-[#FAF8F5] dark:bg-[#1E1E20] border border-[#E5E5E5] dark:border-white/15 rounded-xl text-[#141417] dark:text-[#F5EFE6] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37] transition-all"
