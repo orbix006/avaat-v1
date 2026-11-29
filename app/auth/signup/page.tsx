@@ -88,7 +88,7 @@ export default function SignupPage() {
     return () => clearInterval(timer);
   }, [cooldown]);
 
-  // Step 1: Validate details & send OTP without creating an account in Supabase yet
+  // Step 1: Validate inputs locally and send 6-digit OTP via Supabase Auth
   const onSubmitDetails = async (data: SignupInput) => {
     setSubmitError(null);
     setOtpError(null);
@@ -99,18 +99,31 @@ export default function SignupPage() {
 
     startTransition(async () => {
       try {
-        const res = await fetch('/api/auth/send-signup-otp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: normalizedEmail }),
+        // Optional guard using public.check_email_exists RPC if deployed
+        try {
+          const { data: emailExists } = await (supabase as any).rpc('check_email_exists', {
+            email_to_check: normalizedEmail,
+          });
+          if (emailExists === true) {
+            const msg = 'An account with this email already exists. Please log in instead.';
+            setSubmitError(msg);
+            toast(msg, 'error');
+            return;
+          }
+        } catch {
+          // Continue with signInWithOtp if RPC is unavailable
+        }
+
+        const { error } = await supabase.auth.signInWithOtp({
+          email: normalizedEmail,
+          options: {
+            shouldCreateUser: true,
+          },
         });
 
-        const payload = await res.json();
-
-        if (!res.ok || !payload.success) {
-          const errMsg = payload.error || 'Unable to send verification code.';
-          setSubmitError(errMsg);
-          toast(errMsg, 'error');
+        if (error) {
+          setSubmitError(error.message);
+          toast(error.message, 'error');
           return;
         }
 
@@ -122,9 +135,9 @@ export default function SignupPage() {
         setOtpDigits(Array(OTP_LENGTH).fill(''));
         setCooldown(RESEND_COOLDOWN_SECONDS);
         setStep('otp');
-        toast(`Verification code sent to ${normalizedEmail}`, 'success');
+        toast(`6-digit verification code sent to ${normalizedEmail}`, 'success');
       } catch (err: any) {
-        const errMsg = err?.message || 'Unable to connect to verification service.';
+        const errMsg = err?.message || 'Unable to send verification code.';
         setSubmitError(errMsg);
         toast(errMsg, 'error');
       }
@@ -168,7 +181,7 @@ export default function SignupPage() {
     }
   };
 
-  // Step 2: Verify 6-digit OTP -> create confirmed Supabase user & profile -> sign in -> redirect
+  // Step 2: Verify 6-digit OTP -> attach password & full_name via updateUser -> sync profile -> redirect
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pendingDetails) return;
@@ -181,34 +194,52 @@ export default function SignupPage() {
 
     setOtpError(null);
     setIsVerifying(true);
-    toast('Verifying code and creating account...', 'loading');
+    toast('Verifying code and finalizing account...', 'loading');
 
     try {
-      const res = await fetch('/api/auth/verify-signup-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: pendingDetails.email,
-          otp,
-          password: pendingDetails.password,
-          fullName: pendingDetails.fullName,
-        }),
+      const { data: verifyData, error: verifyError } = await supabase.auth.verifyOtp({
+        email: pendingDetails.email,
+        token: otp,
+        type: 'email',
       });
 
-      const payload = await res.json();
-
-      if (!res.ok || !payload.success) {
-        const msg = payload.error || 'Invalid or expired verification code.';
+      if (verifyError) {
+        const msg = verifyError.message || 'Invalid or expired verification code.';
         setOtpError(msg);
         toast(msg, 'error');
         return;
       }
 
-      // Sign the newly created & verified user into their browser session
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: pendingDetails.email,
+      const { error: updateError } = await supabase.auth.updateUser({
         password: pendingDetails.password,
+        data: {
+          full_name: pendingDetails.fullName,
+        },
       });
+
+      if (updateError) {
+        const msg = updateError.message || 'Verified email, but failed to save password.';
+        setOtpError(msg);
+        toast(msg, 'error');
+        return;
+      }
+
+      const verifiedUser = verifyData.user || verifyData.session?.user;
+      if (verifiedUser) {
+        try {
+          await (supabase.from('profiles' as any) as any).upsert(
+            {
+              id: verifiedUser.id,
+              full_name: pendingDetails.fullName,
+              email: pendingDetails.email,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: 'id' }
+          );
+        } catch {
+          // Profile trigger also initializes row on user creation
+        }
+      }
 
       // Clear sensitive password from memory
       setPendingDetails({
@@ -217,14 +248,8 @@ export default function SignupPage() {
         password: '',
       });
 
-      if (signInError) {
-        toast('Account verified! Please log in with your credentials.', 'success');
-        router.push('/auth/login');
-        return;
-      }
-
       setStep('verified');
-      toast('Email verified and account created!', 'success');
+      toast('Email verified and account activated!', 'success');
       router.push('/');
       router.refresh();
     } catch (err: any) {
@@ -243,18 +268,16 @@ export default function SignupPage() {
     setIsResending(true);
 
     try {
-      const res = await fetch('/api/auth/send-signup-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: pendingDetails.email }),
+      const { error } = await supabase.auth.signInWithOtp({
+        email: pendingDetails.email,
+        options: {
+          shouldCreateUser: true,
+        },
       });
 
-      const payload = await res.json();
-
-      if (!res.ok || !payload.success) {
-        const msg = payload.error || 'Unable to resend verification code.';
-        setOtpError(msg);
-        toast(msg, 'error');
+      if (error) {
+        setOtpError(error.message);
+        toast(error.message, 'error');
         return;
       }
 
@@ -582,7 +605,7 @@ export default function SignupPage() {
               </div>
 
               <h3 className="font-cormorant text-2xl font-bold text-[#141417] dark:text-[#F5EFE6] mb-3">
-                Account Verified &amp; Created
+                Account Verified &amp; Activated
               </h3>
               <p className="text-sm text-muted/80 dark:text-[#F5EFE6]/60 leading-relaxed max-w-xs mb-8">
                 Your email address has been verified and your AVAAT Design account is active. Redirecting...
