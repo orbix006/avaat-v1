@@ -115,9 +115,10 @@ DECLARE
   v_email     TEXT;
 BEGIN
   v_full_name := COALESCE(
-    NEW.raw_user_meta_data ->> 'full_name',
-    NEW.raw_user_meta_data ->> 'name',
-    split_part(NEW.email, '@', 1)
+    NULLIF(TRIM(NEW.raw_user_meta_data ->> 'full_name'), ''),
+    NULLIF(TRIM(NEW.raw_user_meta_data ->> 'name'), ''),
+    NULLIF(split_part(COALESCE(NEW.email, ''), '@', 1), ''),
+    'Studio Member'
   );
   v_email := COALESCE(NEW.email, '');
 

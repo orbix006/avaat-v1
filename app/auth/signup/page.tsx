@@ -49,20 +49,76 @@ interface PendingSignupDetails {
 const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
 
-function extractAuthErrorMessage(err: unknown, fallback: string): string {
+function formatAndLogAuthError(context: string, err: unknown, fallback: string): string {
+  const record =
+    err && typeof err === 'object'
+      ? (err as {
+          message?: unknown;
+          error_description?: unknown;
+          msg?: unknown;
+          error?: unknown;
+          details?: unknown;
+          hint?: unknown;
+          status?: unknown;
+          code?: unknown;
+          name?: unknown;
+        })
+      : null;
+
+  console.error(`[AUTH SIGNUP - ${context}]`, {
+    message: record?.message,
+    status: record?.status,
+    code: record?.code,
+    name: record?.name,
+    error_description: record?.error_description,
+    raw: err,
+  });
+
+  let extracted: string | null = null;
   if (typeof err === 'string') {
     const trimmed = err.trim();
-    if (trimmed && trimmed !== '{}') return trimmed;
-  }
-  if (err && typeof err === 'object') {
-    const record = err as { message?: unknown; error_description?: unknown; msg?: unknown };
-    for (const candidate of [record.message, record.error_description, record.msg]) {
+    if (trimmed && trimmed !== '{}') extracted = trimmed;
+  } else if (record) {
+    for (const candidate of [
+      record.message,
+      record.error_description,
+      record.msg,
+      record.error,
+      record.details,
+      record.hint,
+    ]) {
       if (typeof candidate === 'string') {
         const trimmed = candidate.trim();
-        if (trimmed && trimmed !== '{}') return trimmed;
+        if (trimmed && trimmed !== '{}') {
+          extracted = trimmed;
+          break;
+        }
       }
     }
   }
+
+  const statusTag =
+    record && (typeof record.status === 'number' || typeof record.status === 'string')
+      ? `status ${record.status}`
+      : null;
+  const codeTag =
+    record && typeof record.code === 'string' && record.code.trim()
+      ? `code: ${record.code.trim()}`
+      : null;
+  const metaParts = [codeTag, statusTag].filter(Boolean);
+  const metaSuffix = metaParts.length > 0 ? ` (${metaParts.join(', ')})` : '';
+
+  if (extracted) {
+    if (process.env.NODE_ENV === 'development' || record?.status === 500) {
+      return `${extracted}${metaSuffix}`;
+    }
+    return extracted;
+  }
+
+  if (metaParts.length > 0) {
+    return `${fallback}${metaSuffix}`;
+  }
+
   return fallback;
 }
 
@@ -125,7 +181,8 @@ export default function SignupPage() {
         });
 
         if (error) {
-          const errMsg = extractAuthErrorMessage(
+          const errMsg = formatAndLogAuthError(
+            'SEND_OTP',
             error,
             'Failed to send verification code. Please try again.'
           );
@@ -144,7 +201,8 @@ export default function SignupPage() {
         setStep('otp');
         toast(`6-digit verification code sent to ${normalizedEmail}`, 'success');
       } catch (err: unknown) {
-        const errMsg = extractAuthErrorMessage(
+        const errMsg = formatAndLogAuthError(
+          'SEND_OTP_EXCEPTION',
           err,
           'Failed to send verification code. Please try again.'
         );
@@ -214,7 +272,8 @@ export default function SignupPage() {
       });
 
       if (verifyError) {
-        const msg = extractAuthErrorMessage(
+        const msg = formatAndLogAuthError(
+          'VERIFY_OTP',
           verifyError,
           'Invalid or expired verification code. Please try again.'
         );
@@ -231,7 +290,8 @@ export default function SignupPage() {
       });
 
       if (updateError) {
-        const msg = extractAuthErrorMessage(
+        const msg = formatAndLogAuthError(
+          'UPDATE_USER',
           updateError,
           'Verified email, but failed to save password. Please try again.'
         );
@@ -269,7 +329,11 @@ export default function SignupPage() {
       router.push('/');
       router.refresh();
     } catch (err: unknown) {
-      const msg = extractAuthErrorMessage(err, 'Verification failed. Please try again.');
+      const msg = formatAndLogAuthError(
+        'VERIFY_OTP_EXCEPTION',
+        err,
+        'Verification failed. Please try again.'
+      );
       setOtpError(msg);
       toast(msg, 'error');
     } finally {
@@ -293,7 +357,8 @@ export default function SignupPage() {
       });
 
       if (error) {
-        const errMsg = extractAuthErrorMessage(
+        const errMsg = formatAndLogAuthError(
+          'RESEND_OTP',
           error,
           'Failed to send verification code. Please try again.'
         );
@@ -305,7 +370,8 @@ export default function SignupPage() {
       setCooldown(RESEND_COOLDOWN_SECONDS);
       toast(`New 6-digit code sent to ${pendingDetails.email}`, 'success');
     } catch (err: unknown) {
-      const msg = extractAuthErrorMessage(
+      const msg = formatAndLogAuthError(
+        'RESEND_OTP_EXCEPTION',
         err,
         'Failed to send verification code. Please try again.'
       );
