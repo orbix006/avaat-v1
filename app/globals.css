@@ -62,18 +62,15 @@
     background: #b65e3e;
   }
 
-  /* Hide default cursor on desktop/mouse devices to support custom Cursor component */
-  @media (pointer: fine) {
-    body,
-    a,
-    button,
-    input,
-    select,
-    textarea,
-    iframe,
-    [role="button"] {
-      cursor: none !important;
-    }
+  /* Standard default system cursor across desktop and interactive controls */
+  body {
+    cursor: default;
+  }
+
+  a,
+  button,
+  [role="button"] {
+    cursor: pointer;
   }
 
   html {

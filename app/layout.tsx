@@ -3,7 +3,6 @@ import { Cormorant_Garamond, Jost } from "next/font/google";
 import "./globals.css";
 import { LenisProvider } from "@/components/layout/LenisProvider";
 import { RootLayoutContent } from "@/components/layout/RootLayoutContent";
-import { Cursor } from "@/components/ui/Cursor";
 import { Loader } from "@/components/ui/Loader";
 import { Suspense } from "react";
 import GoogleAnalytics from "@/components/analytics/GoogleAnalytics";
@@ -99,13 +98,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${cormorant.variable} ${jost.variable}`} suppressHydrationWarning>
-      <body className="bg-warm-black text-ivory min-h-screen flex flex-col cursor-none antialiased relative">
+      <body className="bg-warm-black text-ivory min-h-screen flex flex-col antialiased relative">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="avaat-theme">
           <MotionConfig reducedMotion="user">
             <LenisProvider>
               <ToastProvider>
                 <Loader />
-                <Cursor />
                 <ArchitecturalBackground />
                 <RootLayoutContent>
                   {children}

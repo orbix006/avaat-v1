@@ -68,15 +68,6 @@ function LoginForm() {
 
   return (
     <div className="min-h-screen bg-onyx text-ivory font-jost flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Global Cursor style override for safety inside admin panels */}
-      <style dangerouslySetInnerHTML={{ __html: `
-        @media (pointer: fine) {
-          body, a, button, input, select, textarea, iframe, [role="button"] {
-            cursor: auto !important;
-          }
-        }
-      `}} />
-
       {/* Premium ambient light filters */}
       <div className="absolute top-1/4 left-1/4 w-[350px] h-[350px] bg-gold/5 rounded-full blur-[100px] pointer-events-none z-0" />
       <div className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-gold/5 rounded-full blur-[120px] pointer-events-none z-0" />

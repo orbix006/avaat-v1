@@ -14,7 +14,6 @@ interface NavbarProps {
   content?: NavContent;
 }
 
-// Defined exact navigation links requested
 const NAV_LINKS = [
   { label: 'Home', href: '/' },
   { label: 'Portfolio', href: '/#portfolio' },
@@ -39,7 +38,9 @@ export function Navbar({ content }: NavbarProps = {}) {
       }
     }
     checkRole();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -48,34 +49,40 @@ export function Navbar({ content }: NavbarProps = {}) {
     window.location.href = '/';
   };
 
-  const configuredLinks = (content?.links && content.links.length > 0) ? content.links : NAV_LINKS;
-  const centerLinks = [...configuredLinks];
-  if (role === 'admin' || role === 'super_admin') {
-    centerLinks.push({ label: 'Admin Panel', href: '/admin' });
-  }
+  const isAdminUser = role === 'admin' || role === 'super_admin' || role === 'Super Admin';
+  const configuredLinks = content?.links && content.links.length > 0 ? content.links : NAV_LINKS;
 
-  const mobileLinks: { label: string; href: string; onClick?: () => void }[] = [
-    ...configuredLinks,
-  ];
+  const mobileLinks: {
+    label: string;
+    href: string;
+    variant?: 'link' | 'admin' | 'logout' | 'cta';
+    onClick?: () => void;
+  }[] = configuredLinks.map((link) => ({ ...link, variant: 'link' }));
 
-  if (role === 'admin' || role === 'super_admin') {
-    mobileLinks.push({ label: 'Admin Panel', href: '/admin' });
+  if (isAdminUser) {
+    mobileLinks.push({ label: 'Admin Panel', href: '/admin', variant: 'admin' });
   }
 
   if (role) {
     mobileLinks.push({
       label: 'Logout',
       href: '#',
-      onClick: handleLogout
+      variant: 'logout',
+      onClick: handleLogout,
     });
   } else {
     mobileLinks.push({
       label: 'Login',
-      href: '/auth/login'
+      href: '/auth/login',
+      variant: 'link',
     });
   }
 
-  mobileLinks.push({ label: 'Book Consultation', href: '/#contact' });
+  mobileLinks.push({
+    label: content?.ctaText || 'Book Consultation',
+    href: content?.ctaHref || '/#contact',
+    variant: 'cta',
+  });
 
   // Scroll handler for dynamic background transformation
   useEffect(() => {
@@ -87,7 +94,6 @@ export function Navbar({ content }: NavbarProps = {}) {
         setScrolled(shouldScroll);
       }
     };
-    // Run on mount to check initial scroll position
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -120,16 +126,16 @@ export function Navbar({ content }: NavbarProps = {}) {
         className={cn(
           'fixed top-0 inset-x-0 z-50 transition-all duration-500',
           scrolled
-            ? 'bg-sand/90 dark:bg-neutral-950/90 backdrop-blur-md border-b border-softBorder dark:border-white/10 py-3.5 shadow-sm'
-            : 'bg-transparent py-5'
+            ? 'bg-sand/95 dark:bg-neutral-950/95 backdrop-blur-md border-b border-softBorder dark:border-neutral-800 py-3.5 shadow-sm'
+            : 'bg-transparent dark:bg-neutral-950/60 dark:backdrop-blur-md dark:border-b dark:border-white/10 py-5'
         )}
       >
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center justify-between h-14">
+          <nav className="flex items-center justify-between gap-4 lg:gap-8 h-14">
             {/* Logo Image + Brand Name Text */}
             <Link
               href="/"
-              className="group flex items-baseline gap-2.5 leading-none z-50 select-none"
+              className="group flex items-baseline gap-2.5 leading-none z-50 select-none shrink-0"
             >
               <Image
                 src="/images/logo.png"
@@ -139,34 +145,33 @@ export function Navbar({ content }: NavbarProps = {}) {
                 className="h-8 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                 priority
               />
-              <span className="font-serif text-2xl tracking-[0.22em] uppercase font-light text-charcoal dark:text-[#F5EFE6]">
+              <span className="font-serif text-2xl tracking-[0.22em] uppercase font-light text-charcoal dark:text-white">
                 {content?.brandTitle || 'AVAAT'}
               </span>
-              <span className="text-[9px] font-mono uppercase tracking-widest text-warmMuted dark:text-neutral-400 hidden sm:inline">
+              <span className="text-[9px] font-mono uppercase tracking-widest text-warmMuted dark:text-neutral-300 hidden xl:inline">
                 &bull; {content?.tagline || 'Architecture & Interiors'}
               </span>
             </Link>
 
             {/* Desktop Navigation Links */}
-            <ul className="hidden md:flex items-center gap-8">
-              {centerLinks.map((link) => {
+            <ul className="hidden md:flex items-center gap-6 lg:gap-8">
+              {configuredLinks.map((link) => {
                 const isActive = pathname === link.href;
                 return (
                   <li key={link.href}>
                     <Link
                       href={link.href}
                       className={cn(
-                        'relative py-2 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-300 group block font-medium',
+                        'relative py-2 font-mono text-[11px] tracking-[0.2em] uppercase transition-colors duration-300 group block font-medium whitespace-nowrap',
                         isActive
-                          ? 'text-charcoal dark:text-[#F5EFE6]'
-                          : 'text-warmMuted dark:text-neutral-400 hover:text-charcoal dark:hover:text-[#F5EFE6]'
+                          ? 'text-charcoal dark:text-white'
+                          : 'text-warmMuted dark:text-neutral-200 hover:text-charcoal dark:hover:text-gold'
                       )}
                     >
                       {link.label}
-                      {/* Interactive Terracotta Slide Underline */}
                       <span
                         className={cn(
-                          'absolute bottom-0 left-0 h-px bg-terracotta transition-all duration-300',
+                          'absolute bottom-0 left-0 h-px bg-terracotta dark:bg-gold transition-all duration-300',
                           isActive ? 'w-full' : 'w-0 group-hover:w-full'
                         )}
                       />
@@ -176,24 +181,34 @@ export function Navbar({ content }: NavbarProps = {}) {
               })}
             </ul>
 
-            <div className="hidden md:flex items-center gap-5">
-              {!loadingRole && (
-                role ? (
+            {/* Desktop Right Actions */}
+            <div className="hidden md:flex items-center gap-3.5 lg:gap-4 shrink-0">
+              {!loadingRole && isAdminUser && (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center px-4 py-2 rounded-full border border-charcoal/20 dark:border-gold/50 bg-white/80 dark:bg-neutral-900 text-charcoal dark:text-gold font-mono text-[10px] uppercase tracking-[0.18em] font-semibold hover:border-terracotta hover:text-terracotta dark:hover:bg-gold dark:hover:text-neutral-950 dark:hover:border-gold transition-all shadow-sm whitespace-nowrap"
+                >
+                  Admin Panel
+                </Link>
+              )}
+
+              {!loadingRole &&
+                (role ? (
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className="font-mono text-[10px] text-warmMuted hover:text-charcoal uppercase tracking-[0.2em] transition-colors"
+                    className="inline-flex items-center px-4 py-2 rounded-full border border-charcoal/20 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900 text-charcoal dark:text-neutral-100 font-mono text-[10px] uppercase tracking-[0.18em] font-medium hover:border-red-500/60 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-300 dark:hover:bg-neutral-800 transition-all shadow-sm whitespace-nowrap"
                   >
                     Logout
                   </button>
                 ) : (
                   <Link
                     href="/auth/login"
-                    className="font-mono text-[10px] text-warmMuted hover:text-charcoal uppercase tracking-[0.2em] transition-colors"
+                    className="inline-flex items-center px-4 py-2 rounded-full border border-charcoal/20 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900 text-charcoal dark:text-neutral-100 font-mono text-[10px] uppercase tracking-[0.18em] font-medium hover:border-terracotta hover:text-terracotta dark:hover:border-gold dark:hover:text-gold dark:hover:bg-neutral-800 transition-all shadow-sm whitespace-nowrap"
                   >
                     Login
                   </Link>
-                )
-              )}
+                ))}
 
               <ThemeToggle />
 
@@ -201,23 +216,24 @@ export function Navbar({ content }: NavbarProps = {}) {
               <Link
                 href={content?.ctaHref || '/#contact'}
                 id="navbar-cta"
-                className="hidden md:inline-flex items-center px-5 py-2.5 rounded-full bg-charcoal dark:bg-gold text-white dark:text-[#161514] font-mono text-[10px] uppercase tracking-[0.18em] font-semibold hover:bg-terracotta dark:hover:bg-gold-light transition-colors shadow-sm"
+                className="hidden md:inline-flex items-center px-5 py-2.5 rounded-full bg-charcoal dark:bg-gold text-white dark:text-neutral-950 font-mono text-[10px] uppercase tracking-[0.18em] font-semibold hover:bg-terracotta dark:hover:bg-gold-light transition-colors shadow-sm whitespace-nowrap"
               >
                 {content?.ctaText || 'Book Consultation'}
               </Link>
             </div>
 
             {/* Mobile Right Action Group: Theme Toggle + Hamburger/Close Trigger */}
-            <div className="flex items-center gap-2 md:hidden relative z-50">
+            <div className="flex items-center gap-3 md:hidden relative z-50">
               <ThemeToggle />
               <button
+                type="button"
                 id="mobile-menu-toggle"
                 onClick={() => setMenuOpen((o) => !o)}
                 aria-label={menuOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={menuOpen}
-                className="text-ivory dark:text-neutral-100 hover:text-gold transition-colors p-2 -mr-2"
+                className="text-charcoal dark:text-white hover:text-terracotta dark:hover:text-gold border border-charcoal/15 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900 rounded-full transition-colors p-2 shadow-sm"
               >
-                {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </nav>
@@ -232,7 +248,7 @@ export function Navbar({ content }: NavbarProps = {}) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4, ease: 'easeInOut' }}
-            className="fixed inset-0 z-40 bg-[#F7F5F0] dark:bg-neutral-950 flex flex-col items-center justify-center"
+            className="fixed inset-0 z-40 bg-[#F7F5F0] dark:bg-neutral-950 flex flex-col items-center justify-center px-6"
           >
             {/* Top gold line accent */}
             <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent opacity-30" />
@@ -242,46 +258,68 @@ export function Navbar({ content }: NavbarProps = {}) {
             <div className="absolute bottom-0 right-[10%] w-px h-1/4 bg-gradient-to-t from-transparent to-gold/10" />
 
             <nav className="w-full text-center">
-              <ul className="flex flex-col items-center gap-6">
-                {!loadingRole && mobileLinks.map((link, i) => {
-                  const isActive = pathname === link.href;
-                  return (
-                    <motion.li
-                      key={link.label + '-' + link.href}
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 15 }}
-                      transition={{
-                        delay: i * 0.05 + 0.1,
-                        duration: 0.5,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                    >
-                      {link.onClick ? (
-                        <button
-                          onClick={() => {
-                            setMenuOpen(false);
-                            link.onClick?.();
-                          }}
-                          className="font-cormorant text-4xl sm:text-5xl tracking-wide text-ivory dark:text-neutral-100 hover:text-gold transition-colors duration-300 block py-1 w-full text-center"
-                        >
-                          {link.label}
-                        </button>
-                      ) : (
-                        <Link
-                          href={link.href}
-                          onClick={() => setMenuOpen(false)}
-                          className={cn(
-                            'font-cormorant text-4xl sm:text-5xl tracking-wide transition-colors duration-300 block py-1',
-                            isActive ? 'text-gold italic font-medium' : 'text-ivory dark:text-neutral-100 hover:text-gold'
-                          )}
-                        >
-                          {link.label}
-                        </Link>
-                      )}
-                    </motion.li>
-                  );
-                })}
+              <ul className="flex flex-col items-center gap-5 sm:gap-6">
+                {!loadingRole &&
+                  mobileLinks.map((link, i) => {
+                    const isActive = pathname === link.href;
+                    const isActionPill =
+                      link.variant === 'admin' || link.variant === 'logout' || link.variant === 'cta';
+
+                    return (
+                      <motion.li
+                        key={link.label + '-' + link.href}
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 15 }}
+                        transition={{
+                          delay: i * 0.05 + 0.1,
+                          duration: 0.5,
+                          ease: [0.16, 1, 0.3, 1],
+                        }}
+                        className={cn(
+                          link.variant === 'admin' && 'mt-2',
+                          link.variant === 'logout' && 'mt-1',
+                          link.variant === 'cta' && 'mt-2'
+                        )}
+                      >
+                        {link.onClick ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuOpen(false);
+                              link.onClick?.();
+                            }}
+                            className={cn(
+                              'transition-all duration-300',
+                              link.variant === 'logout'
+                                ? 'px-7 py-2.5 rounded-full border border-charcoal/20 dark:border-neutral-700 bg-white/80 dark:bg-neutral-900 text-charcoal dark:text-neutral-100 hover:border-red-500/60 hover:text-red-600 dark:hover:border-red-400 dark:hover:text-red-300 font-mono text-xs uppercase tracking-[0.2em] font-semibold'
+                                : 'font-cormorant text-4xl sm:text-5xl tracking-wide text-charcoal dark:text-neutral-100 hover:text-gold block py-1'
+                            )}
+                          >
+                            {link.label}
+                          </button>
+                        ) : (
+                          <Link
+                            href={link.href}
+                            onClick={() => setMenuOpen(false)}
+                            className={cn(
+                              'transition-all duration-300 block',
+                              link.variant === 'admin' &&
+                                'px-7 py-2.5 rounded-full border border-charcoal/20 dark:border-gold/50 bg-white/80 dark:bg-neutral-900 text-charcoal dark:text-gold hover:border-terracotta hover:text-terracotta dark:hover:bg-gold dark:hover:text-neutral-950 font-mono text-xs uppercase tracking-[0.2em] font-semibold',
+                              link.variant === 'cta' &&
+                                'px-8 py-3 rounded-full bg-charcoal dark:bg-gold text-white dark:text-neutral-950 hover:bg-terracotta dark:hover:bg-gold-light font-mono text-xs uppercase tracking-[0.2em] font-semibold shadow-sm',
+                              !isActionPill &&
+                                (isActive
+                                  ? 'font-cormorant text-4xl sm:text-5xl tracking-wide text-terracotta dark:text-gold italic font-medium py-1'
+                                  : 'font-cormorant text-4xl sm:text-5xl tracking-wide text-charcoal dark:text-neutral-100 hover:text-terracotta dark:hover:text-gold py-1')
+                            )}
+                          >
+                            {link.label}
+                          </Link>
+                        )}
+                      </motion.li>
+                    );
+                  })}
               </ul>
             </nav>
           </motion.div>
