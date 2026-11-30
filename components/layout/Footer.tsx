@@ -34,11 +34,11 @@ export function Footer({ content }: FooterProps = {}) {
                   height={40}
                   className="h-10 w-auto object-contain"
                 />
-                <span className="font-serif text-2xl tracking-wider text-charcoal font-medium uppercase">
+                <span className="font-serif text-2xl tracking-wider text-charcoal dark:text-white font-medium uppercase">
                   {content?.brandTitle || 'Avaat Design'}
                 </span>
               </div>
-              <p className="font-jost text-sm text-warmMuted leading-relaxed mt-1 max-w-md font-normal">
+              <p className="font-jost text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed mt-1 max-w-md font-normal">
                 {content?.description || 'Avaat Design is an interior design and architecture studio creating thoughtful spaces that blend functionality, aesthetics, and timeless design.'}
               </p>
             </div>
@@ -68,7 +68,7 @@ export function Footer({ content }: FooterProps = {}) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="text-warmMuted hover:text-terracotta transition-colors duration-300"
+                  className="text-neutral-600 dark:text-neutral-300 hover:text-terracotta dark:hover:text-white transition-colors duration-300"
                 >
                   <Icon className="w-5 h-5" />
                 </a>
@@ -78,7 +78,7 @@ export function Footer({ content }: FooterProps = {}) {
 
           {/* Company Column */}
           <div>
-            <h4 className="font-mono text-[11px] tracking-[0.25em] uppercase text-charcoal font-semibold mb-7">
+            <h4 className="font-mono text-[11px] tracking-[0.25em] uppercase text-charcoal dark:text-white font-semibold mb-7">
               Company
             </h4>
             <ul className="space-y-3.5">
@@ -86,7 +86,7 @@ export function Footer({ content }: FooterProps = {}) {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="font-mono text-xs text-warmMuted hover:text-charcoal transition-colors duration-300"
+                    className="inline-block font-mono text-xs text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white underline-offset-4 hover:underline decoration-terracotta/70 dark:decoration-gold/80 transition-colors duration-300"
                   >
                     {link.label}
                   </Link>
@@ -96,9 +96,9 @@ export function Footer({ content }: FooterProps = {}) {
             <div className="mt-8">
               <a
                 href="mailto:avaatdesigns.info@gmail.com"
-                className="flex items-center gap-2.5 font-mono text-xs text-warmMuted hover:text-terracotta transition-colors"
+                className="inline-flex items-center gap-2.5 font-mono text-xs text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition-colors duration-300"
               >
-                <Mail className="w-3.5 h-3.5 flex-shrink-0 text-terracotta" />
+                <Mail className="w-3.5 h-3.5 flex-shrink-0 text-terracotta dark:text-gold" />
                 avaatdesigns.info@gmail.com
               </a>
             </div>
@@ -109,24 +109,24 @@ export function Footer({ content }: FooterProps = {}) {
       {/* Bottom bar */}
       <div className="border-t border-softBorder dark:border-white/10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col items-center justify-center gap-4 text-center">
-          <p className="font-mono text-xs text-warmMuted dark:text-neutral-400 tracking-wide">
+          <p className="font-mono text-xs text-neutral-600 dark:text-neutral-400 tracking-wide">
             {content?.copyright || '© 2026 AVAAT Design Studio. All architectural rights reserved.'}
           </p>
           <div className="flex items-center gap-6">
             <Link
               href="/privacy-policy"
-              className="font-jost text-xs text-warmMuted/80 dark:text-neutral-400 hover:text-terracotta dark:hover:text-gold transition-colors"
+              className="font-jost text-xs text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white underline-offset-4 hover:underline decoration-terracotta/70 dark:decoration-gold/80 transition-colors duration-300"
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms-and-conditions"
-              className="font-jost text-xs text-warmMuted/80 dark:text-neutral-400 hover:text-terracotta dark:hover:text-gold transition-colors"
+              className="font-jost text-xs text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white underline-offset-4 hover:underline decoration-terracotta/70 dark:decoration-gold/80 transition-colors duration-300"
             >
               Terms &amp; Conditions
             </Link>
           </div>
-          <p className="font-mono text-[11px] text-warmMuted/80 dark:text-neutral-400 tracking-wide">
+          <p className="font-mono text-[11px] text-neutral-600 dark:text-neutral-400 tracking-wide">
             Made by orbix 💜
           </p>
         </div>
